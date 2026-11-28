@@ -1,0 +1,24 @@
+$ python -m ropecker --trace traces/extra/e6-lbr-past-only-t11.jsonl.gz --window 8192 --threshold 11 --cmp ge --verbose --json results/w13/runs/e6-lbr-past-only-t11.after.json
+판정: ROP (연쇄 길이 16 = 과거 16 + 미래 0, 기준 연쇄 ≥ 11)
+체크포인트: 스텝 21, pc 0x7ffff7da9659, 이유 window
+  gadget 0x40101a (rop_vault+0x40101a, past)
+  gadget 0x40101a (rop_vault+0x40101a, past)
+  gadget 0x40101a (rop_vault+0x40101a, past)
+  gadget 0x40101a (rop_vault+0x40101a, past)
+  gadget 0x40101a (rop_vault+0x40101a, past)
+  gadget 0x40101a (rop_vault+0x40101a, past)
+  gadget 0x40101a (rop_vault+0x40101a, past)
+  gadget 0x40101a (rop_vault+0x40101a, past)
+  gadget 0x40101a (rop_vault+0x40101a, past)
+  gadget 0x40101a (rop_vault+0x40101a, past)
+  gadget 0x40101a (rop_vault+0x40101a, past)
+  gadget 0x40101a (rop_vault+0x40101a, past)
+  gadget 0x40101a (rop_vault+0x40101a, past)
+  gadget 0x40101a (rop_vault+0x40101a, past)
+  gadget 0x40101a (rop_vault+0x40101a, past)
+  gadget 0x7ffff7da9659 (libc.so.6+0x29659, past)
+판정 로그 (체크포인트 2개)
+  스텝       0  pc 0x4012a5  window      과거 0 + 미래 0 = 0  -
+  스텝      21  pc 0x7ffff7da9659  window      과거 16 + 미래 0 = 16  ROP
+실행 스텝 23, 트레이스 종료 syscall:59
+[종료 코드 1]

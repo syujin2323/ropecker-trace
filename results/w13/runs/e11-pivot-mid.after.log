@@ -1,0 +1,37 @@
+$ python -m ropecker --trace traces/extra/e11-pivot-mid.jsonl.gz --window 8192 --threshold 11 --cmp ge --verbose --json results/w13/runs/e11-pivot-mid.after.json
+판정: ROP (연쇄 길이 19 = 과거 11 + 미래 8, 기준 연쇄 ≥ 11)
+체크포인트: 스텝 14, pc 0x7ffff7db20c1, 이유 window
+  gadget 0x7ffff7da9659 (libc.so.6+0x29659, past)
+  gadget 0x7ffff7daa179 (libc.so.6+0x2a179, past)
+  gadget 0x7ffff7dab252 (libc.so.6+0x2b252, past)
+  gadget 0x7ffff7dac072 (libc.so.6+0x2c072, past)
+  gadget 0x7ffff7dad045 (libc.so.6+0x2d045, past)
+  gadget 0x7ffff7dae0c0 (libc.so.6+0x2e0c0, past)
+  gadget 0x7ffff7daf3d1 (libc.so.6+0x2f3d1, past)
+  gadget 0x7ffff7db0157 (libc.so.6+0x30157, past)
+  gadget 0x7ffff7db12ed (libc.so.6+0x312ed, past)
+  gadget 0x7ffff7db5732 (libc.so.6+0x35732, past)
+  gadget 0x7ffff7db20c1 (libc.so.6+0x320c1, past)
+  gadget 0x7ffff7db3059 (libc.so.6+0x33059, future)
+  gadget 0x7ffff7db43e8 (libc.so.6+0x343e8, future)
+  gadget 0x7ffff7db60e0 (libc.so.6+0x360e0, future)
+  gadget 0x7ffff7db7110 (libc.so.6+0x37110, future)
+  gadget 0x7ffff7db8352 (libc.so.6+0x38352, future)
+  gadget 0x7ffff7db91c4 (libc.so.6+0x391c4, future)
+  gadget 0x7ffff7dba00b (libc.so.6+0x3a00b, future)
+  gadget 0x7ffff7dbb119 (libc.so.6+0x3b119, future)
+판정 로그 (체크포인트 12개)
+  스텝       0  pc 0x4012a5  window      과거 0 + 미래 0 = 0  -
+  스텝       3  pc 0x7ffff7da9659  window      과거 1 + 미래 9 = 10  -
+  스텝       4  pc 0x7ffff7daa179  window      과거 2 + 미래 8 = 10  -
+  스텝       5  pc 0x7ffff7dab252  window      과거 3 + 미래 7 = 10  -
+  스텝       6  pc 0x7ffff7dac072  window      과거 4 + 미래 6 = 10  -
+  스텝       7  pc 0x7ffff7dad045  window      과거 5 + 미래 5 = 10  -
+  스텝       8  pc 0x7ffff7dae0c0  window      과거 6 + 미래 4 = 10  -
+  스텝       9  pc 0x7ffff7daf3d1  window      과거 7 + 미래 3 = 10  -
+  스텝      10  pc 0x7ffff7db0157  window      과거 8 + 미래 2 = 10  -
+  스텝      11  pc 0x7ffff7db12ed  window      과거 9 + 미래 1 = 10  -
+  스텝      12  pc 0x7ffff7db5732  window      과거 10 + 미래 0 = 10  -
+  스텝      14  pc 0x7ffff7db20c1  window      과거 11 + 미래 8 = 19  ROP
+실행 스텝 24, 트레이스 종료 syscall:59
+[종료 코드 1]

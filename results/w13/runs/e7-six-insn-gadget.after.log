@@ -1,0 +1,29 @@
+$ python -m ropecker --trace traces/extra/e7-six-insn-gadget.jsonl.gz --window 8192 --threshold 11 --cmp ge --verbose --json results/w13/runs/e7-six-insn-gadget.after.json
+판정: ROP (연쇄 길이 21 = 과거 1 + 미래 20, 기준 연쇄 ≥ 11)
+체크포인트: 스텝 3, pc 0x7ffff7da9659, 이유 window
+  gadget 0x7ffff7da9659 (libc.so.6+0x29659, past)
+  gadget 0x7ffff7daa179 (libc.so.6+0x2a179, future)
+  gadget 0x7ffff7dab252 (libc.so.6+0x2b252, future)
+  gadget 0x7ffff7dac072 (libc.so.6+0x2c072, future)
+  gadget 0x7ffff7dad045 (libc.so.6+0x2d045, future)
+  gadget 0x7ffff7dae0c0 (libc.so.6+0x2e0c0, future)
+  gadget 0x7ffff7daf3d1 (libc.so.6+0x2f3d1, future)
+  gadget 0x7ffff7db0157 (libc.so.6+0x30157, future)
+  gadget 0x7ffff7db12ed (libc.so.6+0x312ed, future)
+  gadget 0x7ffff7db20c1 (libc.so.6+0x320c1, future)
+  gadget 0x7ffff7db39fd (libc.so.6+0x339fd, future)
+  gadget 0x7ffff7db43e8 (libc.so.6+0x343e8, future)
+  gadget 0x7ffff7db5001 (libc.so.6+0x35001, future)
+  gadget 0x7ffff7db60e0 (libc.so.6+0x360e0, future)
+  gadget 0x7ffff7db7110 (libc.so.6+0x37110, future)
+  gadget 0x7ffff7db8352 (libc.so.6+0x38352, future)
+  gadget 0x7ffff7db91c4 (libc.so.6+0x391c4, future)
+  gadget 0x7ffff7dba00b (libc.so.6+0x3a00b, future)
+  gadget 0x7ffff7dbb119 (libc.so.6+0x3b119, future)
+  gadget 0x7ffff7dbc017 (libc.so.6+0x3c017, future)
+  gadget 0x7ffff7dbd17f (libc.so.6+0x3d17f, future)
+판정 로그 (체크포인트 2개)
+  스텝       0  pc 0x4012a5  window      과거 0 + 미래 0 = 0  -
+  스텝       3  pc 0x7ffff7da9659  window      과거 1 + 미래 20 = 21  ROP
+실행 스텝 30, 트레이스 종료 syscall:59
+[종료 코드 1]

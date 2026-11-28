@@ -1,0 +1,4 @@
+$ python -m ropecker --trace traces/extra/e6-lbr-past-only-t17-depth32.jsonl.gz --window 8192 --threshold 17 --cmp ge --no-check --lbr-depth 32 --json results/w13/runs/e6-lbr-past-only-t17-depth32.before.json
+판정: 미검사 (--no-check, 보호 적용 전)
+실행 스텝 23, 트레이스 종료 syscall:59
+[종료 코드 0]

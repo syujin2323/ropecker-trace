@@ -1,0 +1,368 @@
+{
+  "fmt": "ropecker-result",
+  "v": 1,
+  "verdict": "정상",
+  "chain_len": 10,
+  "past_len": 1,
+  "future_len": 9,
+  "gadgets": [
+    {
+      "addr": "0x7ffff7da9659",
+      "module": "libc.so.6",
+      "off": "0x29659",
+      "from": "past"
+    },
+    {
+      "addr": "0x7ffff7daa179",
+      "module": "libc.so.6",
+      "off": "0x2a179",
+      "from": "future"
+    },
+    {
+      "addr": "0x7ffff7dab252",
+      "module": "libc.so.6",
+      "off": "0x2b252",
+      "from": "future"
+    },
+    {
+      "addr": "0x7ffff7dac072",
+      "module": "libc.so.6",
+      "off": "0x2c072",
+      "from": "future"
+    },
+    {
+      "addr": "0x7ffff7dad045",
+      "module": "libc.so.6",
+      "off": "0x2d045",
+      "from": "future"
+    },
+    {
+      "addr": "0x7ffff7dae0c0",
+      "module": "libc.so.6",
+      "off": "0x2e0c0",
+      "from": "future"
+    },
+    {
+      "addr": "0x7ffff7daf3d1",
+      "module": "libc.so.6",
+      "off": "0x2f3d1",
+      "from": "future"
+    },
+    {
+      "addr": "0x7ffff7db0157",
+      "module": "libc.so.6",
+      "off": "0x30157",
+      "from": "future"
+    },
+    {
+      "addr": "0x7ffff7db12ed",
+      "module": "libc.so.6",
+      "off": "0x312ed",
+      "from": "future"
+    },
+    {
+      "addr": "0x7ffff7db20c1",
+      "module": "libc.so.6",
+      "off": "0x320c1",
+      "from": "future"
+    }
+  ],
+  "checkpoint": {
+    "step": 3,
+    "pc": "0x7ffff7da9659",
+    "reason": "window"
+  },
+  "checks": [
+    {
+      "step": 0,
+      "pc": "0x4012a5",
+      "reason": "window",
+      "past": 0,
+      "future": 0,
+      "total": 0
+    },
+    {
+      "step": 3,
+      "pc": "0x7ffff7da9659",
+      "reason": "window",
+      "past": 1,
+      "future": 9,
+      "total": 10
+    },
+    {
+      "step": 4,
+      "pc": "0x7ffff7daa179",
+      "reason": "window",
+      "past": 2,
+      "future": 8,
+      "total": 10
+    },
+    {
+      "step": 5,
+      "pc": "0x7ffff7dab252",
+      "reason": "window",
+      "past": 3,
+      "future": 7,
+      "total": 10
+    },
+    {
+      "step": 6,
+      "pc": "0x7ffff7dac072",
+      "reason": "window",
+      "past": 4,
+      "future": 6,
+      "total": 10
+    },
+    {
+      "step": 7,
+      "pc": "0x7ffff7dad045",
+      "reason": "window",
+      "past": 5,
+      "future": 5,
+      "total": 10
+    },
+    {
+      "step": 8,
+      "pc": "0x7ffff7dae0c0",
+      "reason": "window",
+      "past": 6,
+      "future": 4,
+      "total": 10
+    },
+    {
+      "step": 9,
+      "pc": "0x7ffff7daf3d1",
+      "reason": "window",
+      "past": 7,
+      "future": 3,
+      "total": 10
+    },
+    {
+      "step": 10,
+      "pc": "0x7ffff7db0157",
+      "reason": "window",
+      "past": 8,
+      "future": 2,
+      "total": 10
+    },
+    {
+      "step": 11,
+      "pc": "0x7ffff7db12ed",
+      "reason": "window",
+      "past": 9,
+      "future": 1,
+      "total": 10
+    },
+    {
+      "step": 12,
+      "pc": "0x7ffff7db20c1",
+      "reason": "window",
+      "past": 10,
+      "future": 0,
+      "total": 10
+    },
+    {
+      "step": 13,
+      "pc": "0x7ffff7db39fc",
+      "reason": "window",
+      "past": 0,
+      "future": 0,
+      "total": 0
+    },
+    {
+      "step": 20,
+      "pc": "0x7ffff7db43e8",
+      "reason": "window",
+      "past": 1,
+      "future": 9,
+      "total": 10
+    },
+    {
+      "step": 21,
+      "pc": "0x7ffff7db5001",
+      "reason": "window",
+      "past": 2,
+      "future": 8,
+      "total": 10
+    },
+    {
+      "step": 22,
+      "pc": "0x7ffff7db60e0",
+      "reason": "window",
+      "past": 3,
+      "future": 7,
+      "total": 10
+    },
+    {
+      "step": 23,
+      "pc": "0x7ffff7db7110",
+      "reason": "window",
+      "past": 4,
+      "future": 6,
+      "total": 10
+    },
+    {
+      "step": 24,
+      "pc": "0x7ffff7db8352",
+      "reason": "window",
+      "past": 5,
+      "future": 5,
+      "total": 10
+    },
+    {
+      "step": 25,
+      "pc": "0x7ffff7db91c4",
+      "reason": "window",
+      "past": 6,
+      "future": 4,
+      "total": 10
+    },
+    {
+      "step": 26,
+      "pc": "0x7ffff7dba00b",
+      "reason": "window",
+      "past": 7,
+      "future": 3,
+      "total": 10
+    },
+    {
+      "step": 27,
+      "pc": "0x7ffff7dbb119",
+      "reason": "window",
+      "past": 8,
+      "future": 2,
+      "total": 10
+    },
+    {
+      "step": 28,
+      "pc": "0x7ffff7dbc017",
+      "reason": "window",
+      "past": 9,
+      "future": 1,
+      "total": 10
+    },
+    {
+      "step": 29,
+      "pc": "0x7ffff7dbd17f",
+      "reason": "window",
+      "past": 10,
+      "future": 0,
+      "total": 10
+    },
+    {
+      "step": 30,
+      "pc": "0x7ffff7dbe0a2",
+      "reason": "window",
+      "past": 0,
+      "future": 0,
+      "total": 0
+    },
+    {
+      "step": 37,
+      "pc": "0x7ffff7dbf2dc",
+      "reason": "window",
+      "past": 1,
+      "future": 9,
+      "total": 10
+    },
+    {
+      "step": 38,
+      "pc": "0x7ffff7dc0396",
+      "reason": "window",
+      "past": 2,
+      "future": 8,
+      "total": 10
+    },
+    {
+      "step": 39,
+      "pc": "0x7ffff7dc1016",
+      "reason": "window",
+      "past": 3,
+      "future": 7,
+      "total": 10
+    },
+    {
+      "step": 40,
+      "pc": "0x7ffff7dc3012",
+      "reason": "window",
+      "past": 4,
+      "future": 6,
+      "total": 10
+    },
+    {
+      "step": 41,
+      "pc": "0x7ffff7dc4308",
+      "reason": "window",
+      "past": 5,
+      "future": 5,
+      "total": 10
+    },
+    {
+      "step": 42,
+      "pc": "0x7ffff7dc5138",
+      "reason": "window",
+      "past": 6,
+      "future": 4,
+      "total": 10
+    },
+    {
+      "step": 43,
+      "pc": "0x7ffff7dc6064",
+      "reason": "window",
+      "past": 7,
+      "future": 3,
+      "total": 10
+    },
+    {
+      "step": 44,
+      "pc": "0x7ffff7dc70fd",
+      "reason": "window",
+      "past": 8,
+      "future": 2,
+      "total": 10
+    },
+    {
+      "step": 45,
+      "pc": "0x7ffff7dc8144",
+      "reason": "window",
+      "past": 9,
+      "future": 1,
+      "total": 10
+    },
+    {
+      "step": 46,
+      "pc": "0x7ffff7dc9031",
+      "reason": "window",
+      "past": 10,
+      "future": 0,
+      "total": 10
+    },
+    {
+      "step": 47,
+      "pc": "0x7ffff7dc271e",
+      "reason": "syscall:59",
+      "past": 0,
+      "future": 0,
+      "total": 0
+    }
+  ],
+  "n_checkpoints": 34,
+  "steps": 48,
+  "trace_end": "syscall:59",
+  "collector": "synth",
+  "params": {
+    "window": 8192,
+    "threshold": 11,
+    "cmp": "ge",
+    "lbr_depth": 16,
+    "align_check": false,
+    "check": true,
+    "risky_syscalls": [
+      9,
+      10,
+      25,
+      59
+    ]
+  },
+  "stubs": []
+}
