@@ -32,7 +32,7 @@
 git clone https://github.com/syujin2323/ropecker-trace.git
 cd ropecker-trace
 uv sync          # Python 3.11 + capstone, pyelftools, pytest (uv.lock 그대로)
-uv run pytest    # 159 passed (13주차에 실제 경계 트레이스 2개를 수집해 skip 없음)
+uv run pytest    # 164 passed (13주차 실제 경계 트레이스 수집·셸 시연 정적 테스트 포함, skip 없음)
 ```
 
 - Windows PowerShell에서 한글이 깨지면 먼저 `$env:PYTHONUTF8 = "1"`을 실행합니다(CI도 같은 설정).
@@ -80,9 +80,9 @@ uv run python -m ropecker --trace traces/synth/f2-violation.jsonl.gz --window 81
 uv run python scripts/run_cases.py
 ```
 
-- 동결 사례의 트레이스 6개(합성 4개 + 실제 수집 2개)를 보호 적용 전(`--no-check`)과 후(기본 실행 + `--verbose`)로 같은 조건(W=8192, T=11)에서 한 번씩 실행합니다.
+- 동결 사례의 트레이스 8개(합성 4개 + 실제 수집 4개)를 보호 적용 전(`--no-check`)과 후(기본 실행 + `--verbose`)로 같은 조건(W=8192, T=11)에서 한 번씩 실행합니다. 경계 사례의 실제 수집 트레이스 2개는 13주차에 E1으로 수집해 추가됐습니다.
 - 결과는 `results/w12/compare.md`(비교표)와 `results/w12/runs/`(콘솔 로그·결과 JSON)에 남습니다. 표의 '일치'는 `uv run pytest`의 동결 사례 테스트와 같은 기준입니다.
-- 현재 결과는 아래 표와 같습니다(적용 후 판정 일치 6 · 불일치 0 · 미구현 0 · 오류 0). 담당 모듈이 아직 stub(`NotImplementedError`)이면 '적용 후' 열에 "미구현"이 나옵니다.
+- 현재 결과는 아래 표와 같습니다(적용 후 판정 일치 8 · 불일치 0 · 미구현 0 · 오류 0). 담당 모듈이 아직 stub(`NotImplementedError`)이면 '적용 후' 열에 "미구현"이 나옵니다.
 
 | 구분 | 트레이스 | 보호 적용 전 (`--no-check`) | 보호 적용 후 (탐지) | 기대와 일치 |
 |---|---|---|---|---|
@@ -91,12 +91,15 @@ uv run python scripts/run_cases.py
 | 위반 | 합성 `f2-violation` | 24스텝, 끝 syscall:59 (execve 호출) | ROP, 연쇄 17, 스텝 3에서 중단 | 일치 |
 | 위반 | 실제 `f2-violation` | 8,443스텝, 끝 syscall:59 (execve 호출 지점까지 제어 흐름 탈취) | ROP, 연쇄 18, 스텝 8422에서 중단 (execve는 스텝 8442) | 일치 |
 | 경계 | 합성 `f3-boundary-11` | 18스텝, 끝 max_steps | ROP, 연쇄 11, 스텝 3에서 중단 | 일치 |
+| 경계 | 실제 `f3-boundary-11` (E1 수집) | 8,436스텝, 끝 syscall:59 (execve 도달) | ROP, 연쇄 11, 스텝 8422에서 중단 | 일치 |
 | 경계 | 합성 `f3-boundary-10` | 17스텝, 끝 max_steps | 정상, 연쇄 10 | 일치 |
+| 경계 | 실제 `f3-boundary-10` (E1 수집) | 8,435스텝, 끝 syscall:59 (execve 도달) | 정상, 연쇄 10 | 일치 |
 
 - 스텝 번호는 0부터 셉니다. '중단'은 탐지기가 ROP로 판정하고 분석을 멈춘 스텝입니다(원논문은 이때 프로세스를 끝냅니다).
 - `max_steps`는 합성 경계 트레이스가 체인 뒤 gadget이 아닌 지점에서 기록을 마쳤다는 뜻입니다(종료·syscall 없음).
 - 실제 위반 트레이스는 수집기가 execve 스텝을 기록한 직후 대상을 끝낸 기록이라 셸이 실제로 뜨지는 않았습니다(`traces/real/f2-violation.stdout.txt`의 `Terminated via GDBstub`).
 - 실제 위반의 연쇄 18은 페이로드 gadget 17개에, `read`가 복귀한 `vuln` 끝 `nop; leave; ret`(0x4012a5)이 gadget 시작 주소라 과거 연쇄에 하나 더 들어간 값입니다.
+- **보호가 없을 때 실제로 `/bin/sh`가 뜨는 장면**은 `collect/attack_demo.md`에 있습니다(수집 트레이스와 달리 추적 없이 실행, leak 기반 ret2libc로 macOS·Windows/WSL2 두 환경에서 재현). 보호(ROPecker)를 켜면 같은 공격이 execve 전에 gadget 연쇄로 탐지돼 멈춥니다.
 
 ## 추가 검증 사례 (13주차)
 
@@ -131,10 +134,10 @@ uv run python scripts/run_cases.py --cases cases/extra              # 전체 →
 | `detector.py` 통합 판정 | past·infra | ✅ (모든 레인 연결, 결과 `stubs` 빈 목록) | W12 |
 | `scripts/run_cases.py` 보호 적용 전·후 비교표, CLI 판정 로그(`--verbose`) | infra | ✅ 적용 전·후 비교표(적용 후 판정 일치 6 · 미구현 0)·판정 로그 | W12 |
 | `cases/extra`·`extra.py` 추가 사례 형식·검사, `synth.py --extra` 합성 스펙, `run_cases.py --cases` 실행·반례 목록 | infra | ✅ | W13 (11/24) |
-| 추가 사례 E1~E12 실행·반례 분류 | all | ✅ E1~E12 실행·분류(기대와 다름 9: 원논문 한계 4 · 명세상 미지원 3 · 반례 아님 2, 고친 구현 버그 2) · ⏳ 반례 분류표(C 번호, 이슈 #13 10번) | W13 (11/30) |
-| `experiments/` 14주차 실험(주 T=5~17, 보조 W) | any | ✅ 계획 초안(`experiments/README.md`, 11/29 확정) · ⬜ `sweep.py` | W14 |
+| 추가 사례 E1~E12 실행·반례 분류 | all | ✅ E1~E12 실행·분류(기대와 다름 9: 원논문 한계 4 · 명세상 미지원 3 · 반례 아님 2, 고친 구현 버그 2) · ✅ 반례 분류표 C1~C9(`results/w13/compare.md`, w13.md 2절) | W13 (11/30) |
+| `experiments/` 14주차 실험(주 T=5~17, 보조 W) | any | ✅ 계획 확정(`experiments/README.md`, 11/29) · ⬜ `sweep.py`(14주차 구현) | W14 |
 
-레인별 계약 예시 테스트(`tests/test_<모듈>.py`)는 미구현이면 xfail로 표시되고, 구현이 들어오면 저절로 pass/fail로 바뀝니다. 모든 레인이 구현되어 xfail은 없습니다(11/29 기준 `uv run pytest`: 159 passed — 13주차 E1에서 실제 경계 트레이스 2개를 수집해 skip 없음). 추가 사례 형식 검사는 `tests/test_extra.py`가 합니다.
+레인별 계약 예시 테스트(`tests/test_<모듈>.py`)는 미구현이면 xfail로 표시되고, 구현이 들어오면 저절로 pass/fail로 바뀝니다. 모든 레인이 구현되어 xfail은 없습니다(11/29 기준 `uv run pytest`: 164 passed — 13주차 E1 실제 경계 트레이스와 실제 셸 시연 정적 테스트를 더해 skip 없음). 추가 사례 형식 검사는 `tests/test_extra.py`가 합니다.
 
 ## 저장소 구조
 
