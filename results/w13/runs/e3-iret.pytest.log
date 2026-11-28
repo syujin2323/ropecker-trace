@@ -1,0 +1,8 @@
+$ python -m pytest cases/extra/unit/test_e3_rsp_delta.py::test_iret_sysret_are_unknown -q -rA --runxfail
+..                                                                       [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED cases/extra/unit/test_e3_rsp_delta.py::test_iret_sysret_are_unknown[48cfc3]
+PASSED cases/extra/unit/test_e3_rsp_delta.py::test_iret_sysret_are_unknown[480f07c3]
+2 passed in 0.03s
+[종료 코드 0]

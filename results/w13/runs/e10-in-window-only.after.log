@@ -1,0 +1,7 @@
+$ python -m ropecker --trace traces/extra/e10-in-window-only.jsonl.gz --window 8192 --threshold 11 --cmp ge --verbose --json results/w13/runs/e10-in-window-only.after.json
+판정: 정상 (연쇄 길이 0 = 과거 0 + 미래 0, 기준 연쇄 ≥ 11)
+체크포인트: 스텝 0, pc 0x4012a5, 이유 window
+판정 로그 (체크포인트 1개)
+  스텝       0  pc 0x4012a5  window      과거 0 + 미래 0 = 0  -
+실행 스텝 15, 트레이스 종료 max_steps
+[종료 코드 0]

@@ -1,0 +1,166 @@
+{
+  "fmt": "ropecker-result",
+  "v": 1,
+  "verdict": "ROP",
+  "chain_len": 19,
+  "past_len": 19,
+  "future_len": 0,
+  "gadgets": [
+    {
+      "addr": "0x40101a",
+      "module": "rop_vault",
+      "off": "0x40101a",
+      "from": "past"
+    },
+    {
+      "addr": "0x40101a",
+      "module": "rop_vault",
+      "off": "0x40101a",
+      "from": "past"
+    },
+    {
+      "addr": "0x40101a",
+      "module": "rop_vault",
+      "off": "0x40101a",
+      "from": "past"
+    },
+    {
+      "addr": "0x40101a",
+      "module": "rop_vault",
+      "off": "0x40101a",
+      "from": "past"
+    },
+    {
+      "addr": "0x40101a",
+      "module": "rop_vault",
+      "off": "0x40101a",
+      "from": "past"
+    },
+    {
+      "addr": "0x40101a",
+      "module": "rop_vault",
+      "off": "0x40101a",
+      "from": "past"
+    },
+    {
+      "addr": "0x40101a",
+      "module": "rop_vault",
+      "off": "0x40101a",
+      "from": "past"
+    },
+    {
+      "addr": "0x40101a",
+      "module": "rop_vault",
+      "off": "0x40101a",
+      "from": "past"
+    },
+    {
+      "addr": "0x40101a",
+      "module": "rop_vault",
+      "off": "0x40101a",
+      "from": "past"
+    },
+    {
+      "addr": "0x40101a",
+      "module": "rop_vault",
+      "off": "0x40101a",
+      "from": "past"
+    },
+    {
+      "addr": "0x40101a",
+      "module": "rop_vault",
+      "off": "0x40101a",
+      "from": "past"
+    },
+    {
+      "addr": "0x40101a",
+      "module": "rop_vault",
+      "off": "0x40101a",
+      "from": "past"
+    },
+    {
+      "addr": "0x40101a",
+      "module": "rop_vault",
+      "off": "0x40101a",
+      "from": "past"
+    },
+    {
+      "addr": "0x40101a",
+      "module": "rop_vault",
+      "off": "0x40101a",
+      "from": "past"
+    },
+    {
+      "addr": "0x40101a",
+      "module": "rop_vault",
+      "off": "0x40101a",
+      "from": "past"
+    },
+    {
+      "addr": "0x40101a",
+      "module": "rop_vault",
+      "off": "0x40101a",
+      "from": "past"
+    },
+    {
+      "addr": "0x40101a",
+      "module": "rop_vault",
+      "off": "0x40101a",
+      "from": "past"
+    },
+    {
+      "addr": "0x40101a",
+      "module": "rop_vault",
+      "off": "0x40101a",
+      "from": "past"
+    },
+    {
+      "addr": "0x7ffff7da9659",
+      "module": "libc.so.6",
+      "off": "0x29659",
+      "from": "past"
+    }
+  ],
+  "checkpoint": {
+    "step": 21,
+    "pc": "0x7ffff7da9659",
+    "reason": "window"
+  },
+  "checks": [
+    {
+      "step": 0,
+      "pc": "0x4012a5",
+      "reason": "window",
+      "past": 0,
+      "future": 0,
+      "total": 0
+    },
+    {
+      "step": 21,
+      "pc": "0x7ffff7da9659",
+      "reason": "window",
+      "past": 19,
+      "future": 0,
+      "total": 19
+    }
+  ],
+  "n_checkpoints": 2,
+  "steps": 23,
+  "trace_end": "syscall:59",
+  "collector": "synth",
+  "params": {
+    "window": 8192,
+    "threshold": 17,
+    "cmp": "ge",
+    "lbr_depth": 32,
+    "align_check": false,
+    "check": true,
+    "risky_syscalls": [
+      9,
+      10,
+      25,
+      59
+    ]
+  },
+  "stubs": []
+}

@@ -1,0 +1,26 @@
+$ python -m ropecker --trace traces/extra/e2-loop-chain.jsonl.gz --window 8192 --threshold 11 --cmp ge --verbose --json results/w13/runs/e2-loop-chain.after.json
+판정: 정상 (연쇄 길이 6 = 과거 1 + 미래 5, 기준 연쇄 ≥ 11)
+체크포인트: 스텝 10, pc 0x7ffff7dae0c0, 이유 window
+  gadget 0x7ffff7dae0c0 (libc.so.6+0x2e0c0, past)
+  gadget 0x7ffff7daf3d1 (libc.so.6+0x2f3d1, future)
+  gadget 0x7ffff7db0157 (libc.so.6+0x30157, future)
+  gadget 0x7ffff7db12ed (libc.so.6+0x312ed, future)
+  gadget 0x7ffff7db20c1 (libc.so.6+0x320c1, future)
+  gadget 0x7ffff7db3059 (libc.so.6+0x33059, future)
+판정 로그 (체크포인트 14개)
+  스텝       0  pc 0x4012a5  window      과거 0 + 미래 0 = 0  -
+  스텝       3  pc 0x7ffff7da9659  window      과거 1 + 미래 4 = 5  -
+  스텝       4  pc 0x7ffff7daa179  window      과거 2 + 미래 3 = 5  -
+  스텝       5  pc 0x7ffff7dab252  window      과거 3 + 미래 2 = 5  -
+  스텝       6  pc 0x7ffff7dac072  window      과거 4 + 미래 1 = 5  -
+  스텝       7  pc 0x7ffff7dad045  window      과거 5 + 미래 0 = 5  -
+  스텝       8  pc 0x7ffff7db9f47  window      과거 0 + 미래 0 = 0  -
+  스텝      10  pc 0x7ffff7dae0c0  window      과거 1 + 미래 5 = 6  -
+  스텝      11  pc 0x7ffff7daf3d1  window      과거 2 + 미래 4 = 6  -
+  스텝      12  pc 0x7ffff7db0157  window      과거 3 + 미래 3 = 6  -
+  스텝      13  pc 0x7ffff7db12ed  window      과거 4 + 미래 2 = 6  -
+  스텝      14  pc 0x7ffff7db20c1  window      과거 5 + 미래 1 = 6  -
+  스텝      15  pc 0x7ffff7db3059  window      과거 6 + 미래 0 = 6  -
+  스텝      16  pc 0x7ffff7dc271e  syscall:59  과거 0 + 미래 0 = 0  -
+실행 스텝 17, 트레이스 종료 syscall:59
+[종료 코드 0]

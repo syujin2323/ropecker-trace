@@ -1,0 +1,196 @@
+{
+  "fmt": "ropecker-result",
+  "v": 1,
+  "verdict": "ROP",
+  "chain_len": 16,
+  "past_len": 7,
+  "future_len": 9,
+  "gadgets": [
+    {
+      "addr": "0x7ffff7da9659",
+      "module": "libc.so.6",
+      "off": "0x29659",
+      "from": "past"
+    },
+    {
+      "addr": "0x7ffff7daa179",
+      "module": "libc.so.6",
+      "off": "0x2a179",
+      "from": "past"
+    },
+    {
+      "addr": "0x7ffff7dab252",
+      "module": "libc.so.6",
+      "off": "0x2b252",
+      "from": "past"
+    },
+    {
+      "addr": "0x7ffff7dac072",
+      "module": "libc.so.6",
+      "off": "0x2c072",
+      "from": "past"
+    },
+    {
+      "addr": "0x7ffff7dad045",
+      "module": "libc.so.6",
+      "off": "0x2d045",
+      "from": "past"
+    },
+    {
+      "addr": "0x7ffff7dae2f1",
+      "module": "libc.so.6",
+      "off": "0x2e2f1",
+      "from": "past"
+    },
+    {
+      "addr": "0x7ffff7daf3d1",
+      "module": "libc.so.6",
+      "off": "0x2f3d1",
+      "from": "past"
+    },
+    {
+      "addr": "0x7ffff7db0157",
+      "module": "libc.so.6",
+      "off": "0x30157",
+      "from": "future"
+    },
+    {
+      "addr": "0x7ffff7db12ed",
+      "module": "libc.so.6",
+      "off": "0x312ed",
+      "from": "future"
+    },
+    {
+      "addr": "0x7ffff7db20c1",
+      "module": "libc.so.6",
+      "off": "0x320c1",
+      "from": "future"
+    },
+    {
+      "addr": "0x7ffff7db3059",
+      "module": "libc.so.6",
+      "off": "0x33059",
+      "from": "future"
+    },
+    {
+      "addr": "0x7ffff7db43e8",
+      "module": "libc.so.6",
+      "off": "0x343e8",
+      "from": "future"
+    },
+    {
+      "addr": "0x7ffff7db5001",
+      "module": "libc.so.6",
+      "off": "0x35001",
+      "from": "future"
+    },
+    {
+      "addr": "0x7ffff7db60e0",
+      "module": "libc.so.6",
+      "off": "0x360e0",
+      "from": "future"
+    },
+    {
+      "addr": "0x7ffff7db7110",
+      "module": "libc.so.6",
+      "off": "0x37110",
+      "from": "future"
+    },
+    {
+      "addr": "0x7ffff7db8352",
+      "module": "libc.so.6",
+      "off": "0x38352",
+      "from": "future"
+    }
+  ],
+  "checkpoint": {
+    "step": 9,
+    "pc": "0x7ffff7daf3d1",
+    "reason": "window"
+  },
+  "checks": [
+    {
+      "step": 0,
+      "pc": "0x4012a5",
+      "reason": "window",
+      "past": 0,
+      "future": 0,
+      "total": 0
+    },
+    {
+      "step": 3,
+      "pc": "0x7ffff7da9659",
+      "reason": "window",
+      "past": 1,
+      "future": 5,
+      "total": 6
+    },
+    {
+      "step": 4,
+      "pc": "0x7ffff7daa179",
+      "reason": "window",
+      "past": 2,
+      "future": 4,
+      "total": 6
+    },
+    {
+      "step": 5,
+      "pc": "0x7ffff7dab252",
+      "reason": "window",
+      "past": 3,
+      "future": 3,
+      "total": 6
+    },
+    {
+      "step": 6,
+      "pc": "0x7ffff7dac072",
+      "reason": "window",
+      "past": 4,
+      "future": 2,
+      "total": 6
+    },
+    {
+      "step": 7,
+      "pc": "0x7ffff7dad045",
+      "reason": "window",
+      "past": 5,
+      "future": 1,
+      "total": 6
+    },
+    {
+      "step": 8,
+      "pc": "0x7ffff7dae2f1",
+      "reason": "window",
+      "past": 6,
+      "future": 0,
+      "total": 6
+    },
+    {
+      "step": 9,
+      "pc": "0x7ffff7daf3d1",
+      "reason": "window",
+      "past": 7,
+      "future": 9,
+      "total": 16
+    }
+  ],
+  "n_checkpoints": 8,
+  "steps": 20,
+  "trace_end": "syscall:59",
+  "collector": "synth",
+  "params": {
+    "window": 8192,
+    "threshold": 11,
+    "cmp": "ge",
+    "lbr_depth": 16,
+    "align_check": false,
+    "check": true,
+    "risky_syscalls": [
+      9,
+      10,
+      25,
+      59
+    ]
+  },
+  "stubs": []
+}

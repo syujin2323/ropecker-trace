@@ -1,0 +1,19 @@
+$ python -m pytest cases/extra/unit/test_e4_unaligned.py::test_rop_vault_matches_ropgadget -q -rA --runxfail
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________________ test_rop_vault_matches_ropgadget _______________________
+
+    def test_rop_vault_matches_ropgadget():
+        """rop_vault 전체를 ROPgadget(--all)과 대조: 서로 한쪽에만 있는 gadget이 없어야 한다(실행 전 기대)."""
+        res = _compare()
+        assert res["both"] > 0
+        assert not res["only_rg"], f"ROPgadget만 찾은 gadget {len(res['only_rg'])}개: {[hex(a) for a in res['only_rg'][:5]]}"
+>       assert not res["only_ours"], f"우리만 찾은 gadget {len(res['only_ours'])}개: {[hex(a) for a in res['only_ours'][:5]]}"
+E       AssertionError: 우리만 찾은 gadget 73개: ['0x401019', '0x40101b', '0x40101c', '0x40101d', '0x40101e']
+E       assert not [4198425, 4198427, 4198428, 4198429, 4198430, 4198431, ...]
+
+cases/extra/unit/test_e4_unaligned.py:31: AssertionError
+=========================== short test summary info ============================
+FAILED cases/extra/unit/test_e4_unaligned.py::test_rop_vault_matches_ropgadget
+1 failed in 0.11s
+[종료 코드 1]

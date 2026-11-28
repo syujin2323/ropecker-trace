@@ -1,0 +1,39 @@
+$ python -m ropecker --trace traces/extra/e8-glue-same-page.jsonl.gz --window 8192 --threshold 11 --cmp ge --verbose --json results/w13/runs/e8-glue-same-page.after.json
+판정: 정상 (연쇄 길이 10 = 과거 1 + 미래 9, 기준 연쇄 ≥ 11)
+체크포인트: 스텝 3, pc 0x7ffff7da9659, 이유 window
+  gadget 0x7ffff7da9659 (libc.so.6+0x29659, past)
+  gadget 0x7ffff7daa179 (libc.so.6+0x2a179, future)
+  gadget 0x7ffff7dab252 (libc.so.6+0x2b252, future)
+  gadget 0x7ffff7dac072 (libc.so.6+0x2c072, future)
+  gadget 0x7ffff7dad045 (libc.so.6+0x2d045, future)
+  gadget 0x7ffff7dae0c0 (libc.so.6+0x2e0c0, future)
+  gadget 0x7ffff7daf3d1 (libc.so.6+0x2f3d1, future)
+  gadget 0x7ffff7db0157 (libc.so.6+0x30157, future)
+  gadget 0x7ffff7db12ed (libc.so.6+0x312ed, future)
+  gadget 0x7ffff7db20c1 (libc.so.6+0x320c1, future)
+판정 로그 (체크포인트 23개)
+  스텝       0  pc 0x4012a5  window      과거 0 + 미래 0 = 0  -
+  스텝       3  pc 0x7ffff7da9659  window      과거 1 + 미래 9 = 10  -
+  스텝       4  pc 0x7ffff7daa179  window      과거 2 + 미래 8 = 10  -
+  스텝       5  pc 0x7ffff7dab252  window      과거 3 + 미래 7 = 10  -
+  스텝       6  pc 0x7ffff7dac072  window      과거 4 + 미래 6 = 10  -
+  스텝       7  pc 0x7ffff7dad045  window      과거 5 + 미래 5 = 10  -
+  스텝       8  pc 0x7ffff7dae0c0  window      과거 6 + 미래 4 = 10  -
+  스텝       9  pc 0x7ffff7daf3d1  window      과거 7 + 미래 3 = 10  -
+  스텝      10  pc 0x7ffff7db0157  window      과거 8 + 미래 2 = 10  -
+  스텝      11  pc 0x7ffff7db12ed  window      과거 9 + 미래 1 = 10  -
+  스텝      12  pc 0x7ffff7db20c1  window      과거 10 + 미래 0 = 10  -
+  스텝      13  pc 0x7ffff7dd1594  window      과거 0 + 미래 0 = 0  -
+  스텝      18  pc 0x7ffff7db3059  window      과거 1 + 미래 9 = 10  -
+  스텝      19  pc 0x7ffff7db43e8  window      과거 2 + 미래 8 = 10  -
+  스텝      20  pc 0x7ffff7db5001  window      과거 3 + 미래 7 = 10  -
+  스텝      21  pc 0x7ffff7db60e0  window      과거 4 + 미래 6 = 10  -
+  스텝      22  pc 0x7ffff7db7110  window      과거 5 + 미래 5 = 10  -
+  스텝      23  pc 0x7ffff7db8352  window      과거 6 + 미래 4 = 10  -
+  스텝      24  pc 0x7ffff7db91c4  window      과거 7 + 미래 3 = 10  -
+  스텝      25  pc 0x7ffff7dba00b  window      과거 8 + 미래 2 = 10  -
+  스텝      26  pc 0x7ffff7dbb119  window      과거 9 + 미래 1 = 10  -
+  스텝      27  pc 0x7ffff7dbc017  window      과거 10 + 미래 0 = 10  -
+  스텝      28  pc 0x7ffff7dc271e  syscall:59  과거 0 + 미래 0 = 0  -
+실행 스텝 29, 트레이스 종료 syscall:59
+[종료 코드 0]
