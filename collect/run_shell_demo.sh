@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # run_shell_demo.sh — 보호 없을 때 '실제 셸'까지 성공하는 장면을 만든다(이슈 #13 4번).
-#   bash collect/run_shell_demo.sh
+#   bash collect/run_shell_demo.sh [출력경로]
+#   예) bash collect/run_shell_demo.sh traces/real/attack-shell.wsl.attack.txt   # Windows/WSL2 재현본
 # 수업 교재용 취약 바이너리 rop_vault(로컬)에 대한 시연이다. 셸 명령은 echo·id·uname
 # 같은 무해한 것뿐이고, 네트워크나 다른 프로세스는 건드리지 않는다.
 #
@@ -12,7 +13,7 @@
 # 결과 로그: traces/real/attack-shell.attack.txt
 set -euo pipefail
 cd "$(dirname "$0")/.."                 # 저장소 루트
-OUT="traces/real/attack-shell.attack.txt"
+OUT="${1:-traces/real/attack-shell.attack.txt}"   # 인자로 출력 경로 지정 가능(기본=macOS/Docker 로그)
 LOADER="target/sysroot/lib64/ld-linux-x86-64.so.2"
 # git 체크아웃·마운트에서 실행 비트가 빠졌을 때를 대비(로더를 프로그램으로 실행하므로 필요)
 chmod +x "$LOADER" target/bin/rop_vault 2>/dev/null || true
