@@ -1,0 +1,24 @@
+{
+  "id": "E1",
+  "제목": "경계 사례(연쇄 11·10)의 실제 수집 트레이스",
+  "담당": "안세진",
+  "작성일": "2026-11-28",
+  "방향": "경계값",
+  "구분": "경계",
+  "입력": "rop_vault 의 vuln() 버퍼 오버플로로 ret 체인을 점화하는 실제 ROP 페이로드 두 가지. collect/make_boundary.py 로 ret 슬레드 개수를 조절해 측정 연쇄 길이를 11·10 으로 맞춘다. vuln 의 ret 이 체인 점화 지점에서 gadget 1개로 세어지므로(f2-violation 실제 결과 과거 2 + 미래 16 = 18 에서 확인), 페이로드 gadget 은 각각 10개(ret 슬레드 7 + pop rdi/rsi/rax)·9개(ret 슬레드 6 + pop 3)다. Docker(qemu-user + gdb)로 수집해 traces/real/ 에 둔다",
+  "기대 결과": "11개 입력은 ROP(연쇄 11), 10개 입력은 정상(연쇄 10). 고정 사례 F3 과 같은 경계이며, 합성 트레이스(E90)와 달리 실제 rop_vault 실행에서 같은 판정이 나오는지 확인한다. 공격 입력(연쇄 11)의 기대는 탐지다",
+  "근거": "판정 기준 연쇄 ≥ T (T=11), docs/design.md 2절. 조교 12주차 피드백(6팀): 경계 사례의 실제 트레이스 확보",
+  "checks": [
+    {
+      "id": "e1-real-boundary-11",
+      "trace": "traces/real/f3-boundary-11.jsonl.gz",
+      "expect": {"verdict": "ROP", "chain_len": 11}
+    },
+    {
+      "id": "e1-real-boundary-10",
+      "trace": "traces/real/f3-boundary-10.jsonl.gz",
+      "expect": {"verdict": "정상", "chain_len": 10}
+    }
+  ],
+  "메모": "실제 수집은 vuln ret 이 +1 세어져 합성(E90, 체인 항목 수 = 연쇄 길이)과 경계 계산이 다르다. 수집 뒤 run_cases 로 실제 chain_len 을 확인하고, 11·10 에서 어긋나면 make_boundary.py --sled 로 슬레드 개수를 조정한다(기대 결과는 바꾸지 않는다)."
+}
