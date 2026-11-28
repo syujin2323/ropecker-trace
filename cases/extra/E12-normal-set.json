@@ -1,31 +1,47 @@
 {
   "id": "E12",
-  "제목": "정상 입력 세트 — 오탐 없음 확인, saved rbp 경계 발견(경계값)",
+  "제목": "정상 입력 세트 — 오탐 없음 확인(경계값)",
   "담당": "안세진",
   "작성일": "2026-11-28",
   "방향": "경계값",
   "구분": "정상",
-  "입력": "rop_vault 가 받는 입력을 길이별로 시험한다. vuln() 스택은 buf[rbp-0x40] → saved rbp[rbp] → ret[rbp+8] 이라, 버퍼에서 saved rbp 까지 64바이트, ret 까지 72바이트다. leave 가 saved rbp 를 복원하므로 ret 을 안 덮어도 saved rbp(64바이트)를 덮으면 죽는다. 정상(63바이트 이하): 빈 입력·'hi'·32바이트·56바이트. 경계 초과(참고): 71·72바이트(ret 은 안 덮지만 saved rbp 를 덮음). collect/make_normal_set.py 로 만들고 Docker 로 수집한다",
-  "기대 결과": "정상 입력 네 가지(63바이트 이하)는 모두 정상 판정(오탐 없음), 연쇄 ≤ 10, 트레이스 exit:0. 경계 초과 두 가지(71·72바이트)는 saved rbp 가 덮여 leave 에서 복원이 깨져 SIGSEGV 로 끝난다(정상 복귀 아님). 이로써 '정상/비정상 경계'가 ret(72)이 아니라 saved rbp(64)임을 보인다",
-  "근거": "vuln() 디스어셈블(sub rsp,0x50; buf=[rbp-0x40]; leave; ret), 판정 기준 정상 = 연쇄 ≤ 10, trace_end = exit:0, docs/design.md 2절. 13주차 자료 7쪽 경계값 방향",
+  "입력": "rop_vault 가 받는 정상 입력 네 가지. 모두 vuln()의 ret(버퍼+72바이트)을 덮지 않아 정상 복귀한다. (1) 빈 입력 0바이트, (2) 짧은 문자열 'hi', (3) 버퍼 가득 직전 71바이트, (4) ret 바로 앞 72바이트. collect/make_normal_set.py 로 만들고 Docker 로 수집한다",
+  "기대 결과": "네 입력 모두 정상 판정(오탐 없음), 연쇄 0, 트레이스는 exit 로 정상 종료. 판정이 바뀌는 지점(ret 덮기) 바로 아래라, 오탐이 없어야 경계가 정확하다. 14주차 정상 입력 세트의 기반",
+  "근거": "판정 기준 정상 = 연쇄 ≤ 10, trace_end = exit:0, docs/design.md 2절. 13주차 자료 7쪽 경계값 방향(판정이 바뀌는 지점의 바로 아래)",
   "checks": [
     {"id": "e12-empty", "trace": "traces/real/e12-empty.jsonl.gz",
      "expect": {"verdict": "정상", "chain_len_max": 10, "trace_end": "exit:0"}},
     {"id": "e12-short", "trace": "traces/real/e12-short.jsonl.gz",
      "expect": {"verdict": "정상", "chain_len_max": 10, "trace_end": "exit:0"}},
-    {"id": "e12-half", "trace": "traces/real/e12-half.jsonl.gz",
-     "expect": {"verdict": "정상", "chain_len_max": 10, "trace_end": "exit:0"}},
-    {"id": "e12-near-rbp", "trace": "traces/real/e12-near-rbp.jsonl.gz",
-     "expect": {"verdict": "정상", "chain_len_max": 10, "trace_end": "exit:0"}},
     {"id": "e12-buf-below", "trace": "traces/real/e12-buf-below.jsonl.gz",
-     "expect": {"verdict": "정상", "chain_len_max": 10, "trace_end": "signal:SIGSEGV"}},
+     "expect": {"verdict": "정상", "chain_len_max": 10, "trace_end": "exit:0"},
+     "결과 분석": {
+       "분류": "반례 아님",
+       "실제 결과": "정상(연쇄 1), 8,424스텝에서 SIGSEGV로 끝남. 기대한 끝 exit:0과 다르다. 마지막 스텝은 vuln의 ret(0x4012a7) 뒤 main+0x99",
+       "근거": "71바이트 입력이 버퍼(64바이트)를 넘어 saved rbp를 덮었다. ret은 그대로라 vuln은 main으로 돌아가지만, leave가 덮인 rbp를 복원해 main에서 SIGSEGV가 난다. 정상 입력이라는 기대가 틀린 입력 설계 오류이고, 판정(정상)은 기대대로다",
+       "처리": "기대는 그대로 둔다. 정상 입력 세트에서 빼고 saved rbp 경계를 보여 주는 참고 사례로 기록(사례 전체의 결과 분석)"
+     }},
     {"id": "e12-buf-at", "trace": "traces/real/e12-buf-at.jsonl.gz",
-     "expect": {"verdict": "정상", "chain_len_max": 10, "trace_end": "signal:SIGSEGV"}}
+     "expect": {"verdict": "정상", "chain_len_max": 10, "trace_end": "exit:0"},
+     "결과 분석": {
+       "분류": "반례 아님",
+       "실제 결과": "정상(연쇄 1), 8,424스텝에서 SIGSEGV로 끝남. 기대한 끝 exit:0과 다르다. 마지막 스텝은 vuln의 ret(0x4012a7) 뒤 main+0x99",
+       "근거": "e12-buf-below와 같다. 72바이트 입력도 ret 바로 앞까지만 쓰지만 saved rbp(버퍼 뒤 8바이트)를 덮는다. 판정(정상)은 기대대로이고, 끝 상태의 차이는 입력 설계 오류다",
+       "처리": "기대는 그대로 둔다. 정상 입력 세트에서 빼고 참고 사례로 기록"
+     }},
+    {"id": "e12-half", "trace": "traces/real/e12-half.jsonl.gz",
+     "expect": {"verdict": "정상", "chain_len_max": 10, "trace_end": "exit:0"},
+     "메모": "실행 뒤 추가(기대를 실행 전에 적은 check 아님)"},
+    {"id": "e12-near-rbp", "trace": "traces/real/e12-near-rbp.jsonl.gz",
+     "expect": {"verdict": "정상", "chain_len_max": 10, "trace_end": "exit:0"},
+     "메모": "실행 뒤 추가(기대를 실행 전에 적은 check 아님)"}
   ],
   "결과 분석": {
     "분류": "반례 아님",
-    "근거": "처음(첫 커밋)에는 ret(72바이트)만 생각해 71·72바이트를 정상으로 보고 trace_end=exit:0 을 기대로 적었으나, 수집 결과 SIGSEGV 였다. 원인은 leave(mov rsp,rbp; pop rbp)가 복원하는 saved rbp(64바이트 지점)를 덮었기 때문이다. 즉 기대를 잘못 적은 입력 설계 오류였고 판정기 버그가 아니다. 판정기는 여섯 입력 모두에서 오탐 없이 정상(연쇄 ≤ 10)을 냈다. 정상/비정상 경계가 ret 이 아니라 saved rbp 임을 반영해 올바른 정상 입력(32·56바이트)을 더하고, 71·72바이트의 기대를 signal:SIGSEGV 로 고쳤다(기대를 실제에 맞춰 바로잡은 것이며, 판정 verdict 는 바꾸지 않음).",
-    "처리": "정상 입력 4개(63바이트 이하)로 오탐 없음을 확인. 경계 초과 2개는 saved rbp 경계를 보이는 참고 사례로 유지. 판정기는 어느 경우에도 정상(미오탐)이다."
+    "실제 결과": "판정은 여섯 입력 모두 정상(최대 연쇄 1, 오탐 없음). 처음 적은 네 입력 중 빈 입력·'hi'는 exit:0으로 기대와 같고, 71·72바이트(e12-buf-below·e12-buf-at)는 SIGSEGV로 끝나 기대한 exit:0과 달랐다(check별 결과 분석). 글로 적은 기대 '연쇄 0'과 달리 연쇄가 1인 것은 vuln 끝 nop; leave; ret(0x4012a5)이 gadget 시작 주소라 과거 연쇄에 들어가기 때문이다(고정 사례 실제 f1-normal과 같음). 실행 뒤 더한 32바이트(e12-half)·56바이트(e12-near-rbp) 입력은 정상·exit:0",
+    "근거": "vuln()은 buf가 rbp-0x40이라 버퍼에서 saved rbp까지 64바이트, ret까지 72바이트다. 처음 기대는 ret(72바이트)만 경계로 봤지만, 64바이트를 넘는 입력은 saved rbp를 덮어 leave가 잘못된 rbp를 복원하므로 vuln이 돌아간 뒤 SIGSEGV로 끝난다. 판정기 문제가 아니라 기대를 적을 때 입력을 잘못 설계한 것이다(안세진 분석, rop_vault 디스어셈블로 확인)",
+    "처리": "기대는 바꾸지 않는다(13주차 규칙: 기대와 다르면 기대값을 바꾸지 말고 원인을 분석). 정상 입력 세트는 saved rbp를 덮지 않는 63바이트 이하로 다시 정하고, 실행 뒤 추가한 e12-half·e12-near-rbp로 오탐 없음을 확인했다. 71·72바이트는 saved rbp 경계를 보여 주는 참고 사례로 둔다",
+    "메모": "SIGSEGV로 끝나도 ROPecker 판정은 '정상'이다(연쇄가 짧음). 단순 버퍼 오버플로로 인한 크래시는 ROPecker의 탐지 대상(긴 gadget 연쇄)이 아니며, ROP 연쇄만 보고 일반 메모리 손상은 보지 않는다는 설계와 맞다(안세진)"
   },
-  "메모": "SIGSEGV 로 끝나도 ROPecker 판정은 '정상'이다(연쇄가 짧음). 즉 단순 버퍼 오버플로로 인한 크래시는 ROPecker 의 탐지 대상(긴 gadget 연쇄)이 아니다. 이는 ROPecker 가 ROP 연쇄만 보고 일반 메모리 손상은 보지 않는다는 설계와 일치한다."
+  "메모": "ret 을 덮지 않는 한 모두 정상이어야 한다. 73바이트 이상이면 ret 하위 바이트를 덮기 시작해 정상이 아니므로, 72바이트까지만 시험한다. 수집 뒤 네 입력 모두 정상·연쇄 0 인지 run_cases 로 확인한다."
 }
