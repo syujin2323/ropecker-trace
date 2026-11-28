@@ -34,8 +34,16 @@ from pathlib import Path
 # make_f2_violation 의 상수·함수를 그대로 재사용
 try:
     from make_f2_violation import (  # 같은 collect/ 폴더
-        p64, scan_libc, TRUSTED_CMD, VULN_BUF_TO_RET,
-        POP_RDI_RET, POP_RSI_RET, POP_RAX_RET, BARE_RET, SYSCALL_SITE, LIBC_BASE,
+        BARE_RET,
+        LIBC_BASE,
+        POP_RAX_RET,
+        POP_RDI_RET,
+        POP_RSI_RET,
+        SYSCALL_SITE,
+        TRUSTED_CMD,
+        VULN_BUF_TO_RET,
+        p64,
+        scan_libc,
     )
 except ImportError:
     sys.stderr.write("make_f2_violation.py 를 같은 폴더(collect/)에 두세요.\n")
@@ -107,7 +115,7 @@ def main(argv=None):
     print(f"[make_boundary] wrote {out} ({len(payload)} bytes)")
     print(f"  ret 슬레드      : {sled} 개")
     print(f"  목표 측정 연쇄  : {target}  (= vuln ret 1 + 슬레드 {sled} + pop 3)")
-    print(f"  ※ 수집 뒤 run_cases 로 실제 chain_len 을 확인하고, 다르면 --sled 로 조정")
+    print("  ※ 수집 뒤 run_cases 로 실제 chain_len 을 확인하고, 다르면 --sled 로 조정")
     return 0
 
 

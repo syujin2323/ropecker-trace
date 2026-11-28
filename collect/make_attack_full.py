@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 
 try:
-    from make_f2_violation import scan_libc, LIBC_BASE, TRUSTED_CMD, VULN_BUF_TO_RET
+    from make_f2_violation import LIBC_BASE, TRUSTED_CMD, VULN_BUF_TO_RET, scan_libc
 except ImportError:
     sys.stderr.write("make_f2_violation.py 를 같은 폴더(collect/)에 두세요.\n")
     raise
@@ -102,7 +102,7 @@ def main(argv=None):
     print(f"[make_attack_full] wrote {out} ({len(data)} bytes)")
     print(f"  write gadget (mov [rsi],rdi; ret): {hex(addrs['write'])}")
     print(f"  argv 배열 위치 (.bss)            : {hex(BSS_ARGV)}")
-    print(f"  execve(\"/bin/sh\", argv, envp)")
+    print("  execve(\"/bin/sh\", argv, envp)")
     print(f"  셸 명령: {'없음(--no-cmds)' if args.no_cmds else 'echo·id·uname'}")
     print("  실행: collect/run_attack.sh attack-full (추적 없이)")
     return 0
