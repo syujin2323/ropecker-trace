@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 try:
-    from make_f2_violation import scan_libc, LIBC_BASE, TRUSTED_CMD, VULN_BUF_TO_RET
+    from make_f2_violation import LIBC_BASE, TRUSTED_CMD, VULN_BUF_TO_RET, scan_libc
 except ImportError:
     sys.stderr.write("make_f2_violation.py 를 같은 폴더(collect/)에 두세요.\n")
     raise
@@ -59,7 +59,7 @@ def main(argv=None):
         ret = g["ret"]
         system = find_system(args.sysroot_libc, base)
     else:
-        from make_f2_violation import POP_RDI_RET, BARE_RET
+        from make_f2_violation import BARE_RET, POP_RDI_RET
         pop_rdi = POP_RDI_RET
         ret = BARE_RET
         system = base + SYSTEM_OFF
