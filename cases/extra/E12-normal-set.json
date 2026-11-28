@@ -1,0 +1,22 @@
+{
+  "id": "E12",
+  "제목": "정상 입력 세트 — 오탐 없음 확인(경계값)",
+  "담당": "안세진",
+  "작성일": "2026-11-28",
+  "방향": "경계값",
+  "구분": "정상",
+  "입력": "rop_vault 가 받는 정상 입력 네 가지. 모두 vuln()의 ret(버퍼+72바이트)을 덮지 않아 정상 복귀한다. (1) 빈 입력 0바이트, (2) 짧은 문자열 'hi', (3) 버퍼 가득 직전 71바이트, (4) ret 바로 앞 72바이트. collect/make_normal_set.py 로 만들고 Docker 로 수집한다",
+  "기대 결과": "네 입력 모두 정상 판정(오탐 없음), 연쇄 0, 트레이스는 exit 로 정상 종료. 판정이 바뀌는 지점(ret 덮기) 바로 아래라, 오탐이 없어야 경계가 정확하다. 14주차 정상 입력 세트의 기반",
+  "근거": "판정 기준 정상 = 연쇄 ≤ 10, trace_end = exit:0, docs/design.md 2절. 13주차 자료 7쪽 경계값 방향(판정이 바뀌는 지점의 바로 아래)",
+  "checks": [
+    {"id": "e12-empty", "trace": "traces/real/e12-empty.jsonl.gz",
+     "expect": {"verdict": "정상", "chain_len_max": 10, "trace_end": "exit:0"}},
+    {"id": "e12-short", "trace": "traces/real/e12-short.jsonl.gz",
+     "expect": {"verdict": "정상", "chain_len_max": 10, "trace_end": "exit:0"}},
+    {"id": "e12-buf-below", "trace": "traces/real/e12-buf-below.jsonl.gz",
+     "expect": {"verdict": "정상", "chain_len_max": 10, "trace_end": "exit:0"}},
+    {"id": "e12-buf-at", "trace": "traces/real/e12-buf-at.jsonl.gz",
+     "expect": {"verdict": "정상", "chain_len_max": 10, "trace_end": "exit:0"}}
+  ],
+  "메모": "ret 을 덮지 않는 한 모두 정상이어야 한다. 73바이트 이상이면 ret 하위 바이트를 덮기 시작해 정상이 아니므로, 72바이트까지만 시험한다. 수집 뒤 네 입력 모두 정상·연쇄 0 인지 run_cases 로 확인한다."
+}
