@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" role="img" aria-label="임계값 T에 따른 위반 탐지 수와 정상 오탐 수">
+<title>임계값 T에 따른 위반 탐지 수와 정상 오탐 수</title>
+<rect width="760" height="400" fill="#fcfcfb"/>
+<text x="24.0" y="30.0" font-size="15" fill="#0b0b0b" text-anchor="start" font-weight="600">임계값 T에 따른 위반 탐지 수와 정상 오탐 수</text>
+<text x="24.0" y="50.0" font-size="12" fill="#52514e" text-anchor="start">W=8192, 판정 연쇄 ≥ T, LBR 16, 정렬 검사 끔 · 값 전체는 표 1</text>
+<line x1="24.0" y1="72" x2="42.0" y2="72" stroke="#2a78d6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="33.0" cy="72" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<text x="50.0" y="76.0" font-size="12" fill="#52514e" text-anchor="start">위반 탐지 수 (위반 19개 중)</text>
+<line x1="246.5" y1="72" x2="264.5" y2="72" stroke="#eb6834" stroke-width="2" stroke-linecap="round"/>
+<circle cx="255.5" cy="72" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/>
+<text x="272.5" y="76.0" font-size="12" fill="#52514e" text-anchor="start">정상 오탐 수 (정상 6개 중)</text>
+<rect x="322.5" y="104.0" width="282.0" height="240.0" fill="#f0efec"/>
+<text x="463.5" y="98.0" font-size="11" fill="#898781" text-anchor="middle">논문 권장 T 11~16 (Ⅶ-A)</text>
+<line x1="64.0" y1="344.0" x2="636.0" y2="344.0" stroke="#c3c2b7" stroke-width="1"/>
+<text x="56.0" y="348.0" font-size="11" fill="#898781" text-anchor="end">0</text>
+<line x1="64.0" y1="284.0" x2="636.0" y2="284.0" stroke="#e1e0d9" stroke-width="1"/>
+<text x="56.0" y="288.0" font-size="11" fill="#898781" text-anchor="end">5</text>
+<line x1="64.0" y1="224.0" x2="636.0" y2="224.0" stroke="#e1e0d9" stroke-width="1"/>
+<text x="56.0" y="228.0" font-size="11" fill="#898781" text-anchor="end">10</text>
+<line x1="64.0" y1="164.0" x2="636.0" y2="164.0" stroke="#e1e0d9" stroke-width="1"/>
+<text x="56.0" y="168.0" font-size="11" fill="#898781" text-anchor="end">15</text>
+<line x1="64.0" y1="104.0" x2="636.0" y2="104.0" stroke="#e1e0d9" stroke-width="1"/>
+<text x="56.0" y="108.0" font-size="11" fill="#898781" text-anchor="end">20</text>
+<text x="24.0" y="92.0" font-size="11" fill="#898781" text-anchor="start">트레이스 수</text>
+<text x="64.0" y="362.0" font-size="11" fill="#898781" text-anchor="middle">5</text>
+<text x="111.0" y="362.0" font-size="11" fill="#898781" text-anchor="middle">6</text>
+<text x="158.0" y="362.0" font-size="11" fill="#898781" text-anchor="middle">7</text>
+<text x="205.0" y="362.0" font-size="11" fill="#898781" text-anchor="middle">8</text>
+<text x="252.0" y="362.0" font-size="11" fill="#898781" text-anchor="middle">9</text>
+<text x="299.0" y="362.0" font-size="11" fill="#898781" text-anchor="middle">10</text>
+<text x="346.0" y="362.0" font-size="11" fill="#898781" text-anchor="middle">11</text>
+<text x="393.0" y="362.0" font-size="11" fill="#898781" text-anchor="middle">12</text>
+<text x="440.0" y="362.0" font-size="11" fill="#898781" text-anchor="middle">13</text>
+<text x="487.0" y="362.0" font-size="11" fill="#898781" text-anchor="middle">14</text>
+<text x="534.0" y="362.0" font-size="11" fill="#898781" text-anchor="middle">15</text>
+<text x="581.0" y="362.0" font-size="11" fill="#898781" text-anchor="middle">16</text>
+<text x="628.0" y="362.0" font-size="11" fill="#898781" text-anchor="middle">17</text>
+<text x="346.0" y="384.0" font-size="12" fill="#52514e" text-anchor="middle">임계값 T</text>
+<polyline points="64.0,152.0 111.0,152.0 158.0,164.0 205.0,164.0 252.0,164.0 299.0,164.0 346.0,212.0 393.0,236.0 440.0,248.0 487.0,272.0 534.0,272.0 581.0,272.0 628.0,296.0" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="64.0" cy="152.0" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>T=5: 위반 탐지 16/19</title></circle>
+<circle cx="111.0" cy="152.0" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>T=6: 위반 탐지 16/19</title></circle>
+<circle cx="158.0" cy="164.0" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>T=7: 위반 탐지 15/19</title></circle>
+<circle cx="205.0" cy="164.0" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>T=8: 위반 탐지 15/19</title></circle>
+<circle cx="252.0" cy="164.0" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>T=9: 위반 탐지 15/19</title></circle>
+<circle cx="299.0" cy="164.0" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>T=10: 위반 탐지 15/19</title></circle>
+<circle cx="346.0" cy="212.0" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>T=11: 위반 탐지 11/19</title></circle>
+<circle cx="393.0" cy="236.0" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>T=12: 위반 탐지 9/19</title></circle>
+<circle cx="440.0" cy="248.0" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>T=13: 위반 탐지 8/19</title></circle>
+<circle cx="487.0" cy="272.0" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>T=14: 위반 탐지 6/19</title></circle>
+<circle cx="534.0" cy="272.0" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>T=15: 위반 탐지 6/19</title></circle>
+<circle cx="581.0" cy="272.0" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>T=16: 위반 탐지 6/19</title></circle>
+<circle cx="628.0" cy="296.0" r="4" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>T=17: 위반 탐지 4/19</title></circle>
+<polyline points="64.0,344.0 111.0,344.0 158.0,344.0 205.0,344.0 252.0,344.0 299.0,344.0 346.0,344.0 393.0,344.0 440.0,344.0 487.0,344.0 534.0,344.0 581.0,344.0 628.0,344.0" fill="none" stroke="#eb6834" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="64.0" cy="344.0" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>T=5: 정상 오탐 0/6</title></circle>
+<circle cx="111.0" cy="344.0" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>T=6: 정상 오탐 0/6</title></circle>
+<circle cx="158.0" cy="344.0" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>T=7: 정상 오탐 0/6</title></circle>
+<circle cx="205.0" cy="344.0" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>T=8: 정상 오탐 0/6</title></circle>
+<circle cx="252.0" cy="344.0" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>T=9: 정상 오탐 0/6</title></circle>
+<circle cx="299.0" cy="344.0" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>T=10: 정상 오탐 0/6</title></circle>
+<circle cx="346.0" cy="344.0" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>T=11: 정상 오탐 0/6</title></circle>
+<circle cx="393.0" cy="344.0" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>T=12: 정상 오탐 0/6</title></circle>
+<circle cx="440.0" cy="344.0" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>T=13: 정상 오탐 0/6</title></circle>
+<circle cx="487.0" cy="344.0" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>T=14: 정상 오탐 0/6</title></circle>
+<circle cx="534.0" cy="344.0" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>T=15: 정상 오탐 0/6</title></circle>
+<circle cx="581.0" cy="344.0" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>T=16: 정상 오탐 0/6</title></circle>
+<circle cx="628.0" cy="344.0" r="4" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>T=17: 정상 오탐 0/6</title></circle>
+<text x="646.0" y="300.0" font-size="12" fill="#0b0b0b" text-anchor="start">탐지 4</text>
+<text x="64.0" y="142.0" font-size="12" fill="#0b0b0b" text-anchor="middle">16</text>
+<text x="646.0" y="348.0" font-size="12" fill="#0b0b0b" text-anchor="start">오탐 0</text>
+<text x="64.0" y="334.0" font-size="12" fill="#0b0b0b" text-anchor="middle">0</text>
+</svg>
