@@ -21,5 +21,7 @@ jobs:
         run: uv sync --locked
       - name: 정적 검사 (인코딩 미지정 open 등)
         run: uv run ruff check .
+      - name: 한 줄 실행 명령 (src/ropecker가 설치돼 저장소 루트에서 도는지)
+        run: uv run python -m ropecker --version
       - name: 테스트
         run: uv run pytest -q

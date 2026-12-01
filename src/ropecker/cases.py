@@ -1,8 +1,8 @@
-"""11주차 동결 검증 사례(cases/frozen.json) 읽기와 기대값 판정.
+"""11주차 동결 검증 사례(cases/fixed/frozen.json) 읽기와 기대값 판정.
 
 tests/test_frozen.py(자동 검사)와 scripts/run_cases.py(보호 적용 전·후 비교표)가
 같은 기준으로 '기대와 일치'를 판단하도록 한 곳에 둔다. 기준은 docs/design.md 2절이다.
-13주차 추가 검증 사례(cases/extra, ropecker/extra.py)도 같은 judge를 쓴다(키는 design.md 8절).
+13주차 추가 검증 사례(cases/extra, src/ropecker/extra.py)도 같은 judge를 쓴다(키는 design.md 8절).
 """
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-FROZEN_PATH = Path("cases") / "frozen.json"
+FROZEN_PATH = Path("cases") / "fixed" / "frozen.json"  # 14주차 저장소 구조: cases/fixed/ = 11주차 고정 사례 3종
 TRACE_KINDS = ("synth", "real")  # traces/<kind>/<check id>.jsonl.gz
 EXPECT_KEYS = frozenset(
     {

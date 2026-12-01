@@ -1,6 +1,6 @@
 # 설계: 정의와 데이터 형식 (단일 출처)
 
-이 문서가 레인 사이의 약속입니다. 코드(`ropecker/model.py`)와 다르면 이 문서를 기준으로 맞추고, 바꿀 때는 둘을 같은 PR에서 고칩니다.
+이 문서가 레인 사이의 약속입니다. 코드(`src/ropecker/model.py`)와 다르면 이 문서를 기준으로 맞추고, 바꿀 때는 둘을 같은 PR에서 고칩니다.
 
 ## 1. 용어 정의
 
@@ -116,7 +116,7 @@ JSON Lines(.jsonl, gzip 가능). 주소는 모두 `"0x..."` 문자열입니다.
 
 ## 6. 동결 사례와 트레이스 파일
 
-`cases/frozen.json`(11주차 4.5 문구 그대로)의 각 check id가 트레이스 파일 이름입니다.
+`cases/fixed/frozen.json`(11주차 4.5 문구 그대로)의 각 check id가 트레이스 파일 이름입니다.
 
 | check id | 기준 트레이스(합성) | 실제 수집 트레이스 |
 |---|---|---|
@@ -125,7 +125,7 @@ JSON Lines(.jsonl, gzip 가능). 주소는 모두 `"0x..."` 문자열입니다.
 | f3-boundary-11 | traces/synth/f3-boundary-11.jsonl.gz | — |
 | f3-boundary-10 | traces/synth/f3-boundary-10.jsonl.gz | — |
 
-**합성 트레이스(`ropecker/synth.py`)** 구성:
+**합성 트레이스(`src/ropecker/synth.py`)** 구성:
 - 앞부분은 rop_vault `vuln`의 끝(nop; leave; ret)이다.
 - 체인은 libc의 `ret`, `pop r; ret` gadget을 **모두 다른 코드 페이지**에서 골라 이어서, 체인의 각 gadget 진입이 체크포인트가 되게 한다.
 - 위반 트레이스는 execve(59) syscall 스텝으로 끝난다. 경계 트레이스는 gadget이 아닌 지점에 착지해 끝난다. 정상 트레이스는 main → libc로 정상 복귀해 exit로 끝난다.
@@ -144,7 +144,7 @@ JSON Lines(.jsonl, gzip 가능). 주소는 모두 `"0x..."` 문자열입니다.
 
 ## 8. 13주차 추가 검증 사례 (`cases/extra/`)
 
-고정 사례는 그대로 두고, 추가 사례를 **사례 하나 = 파일 하나**(`cases/extra/E<번호>-<이름>.json`)로 둡니다. 작성 요령과 전체 문법은 [cases/extra/README.md](../cases/extra/README.md), 읽기·형식 검사는 `ropecker/extra.py`입니다.
+고정 사례는 그대로 두고, 추가 사례를 **사례 하나 = 파일 하나**(`cases/extra/E<번호>-<이름>.json`)로 둡니다. 작성 요령과 전체 문법은 [cases/extra/README.md](../cases/extra/README.md), 읽기·형식 검사는 `src/ropecker/extra.py`입니다.
 
 - **기대 결과는 실행 전에** 적어 커밋합니다. 실행 뒤에는 `결과 분석`(분류·근거·처리)만 더하고 `기대 결과`·`expect`는 바꾸지 않습니다.
 - check는 세 종류입니다: 수집한 트레이스(`trace`), 합성 트레이스(`synth` 스펙 → `traces/extra/<check id>.jsonl.gz`), 단위 테스트(`pytest`, `cases/extra/` 아래, 기본 `uv run pytest`에는 들어가지 않음).

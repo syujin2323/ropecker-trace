@@ -11,7 +11,7 @@
 ## 확인한 것
 - [ ] `uv run pytest` 통과(미구현 xfail 외 실패 없음)
 - [ ] `uv run ruff check .` 통과
-- [ ] 트레이스·DB·결과 형식을 바꿨다면 `docs/design.md`와 `ropecker/model.py`도 함께 고침
+- [ ] 트레이스·DB·결과 형식을 바꿨다면 `docs/design.md`와 `src/ropecker/model.py`도 함께 고침
 - [ ] 추가 사례라면 `기대 결과`·`expect`를 실행 결과에 맞춰 고치지 않음(cases/extra/README.md)
 
 ## AI 활용 기록 (주간보고서 "AI 활용 기록"에 그대로 옮김)

@@ -21,7 +21,7 @@ from . import trace as trace_io
 from .image import _MAX_INSN, classify, exec_segments, sha256_file
 from .model import DIRECT_BRANCH_KINDS, GADGETDB_FMT, GADGETDB_V, INDIRECT_KINDS, Gadget, hx, parse_addr
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]  # 저장소 루트(src/ropecker/ 의 두 단계 위)
 MODULES = {  # 모듈 이름(트레이스 헤더 modules[].name) → ELF 경로
     "rop_vault": "target/bin/rop_vault",
     "libc.so.6": "target/sysroot/lib/x86_64-linux-gnu/libc.so.6",
