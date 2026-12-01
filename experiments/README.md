@@ -1,9 +1,20 @@
-# 실험 (14주차) — 계획
+# 실험 (14주차)
 
-13주차 활동 6에 따라 14주차 실험의 **변수·지표·반복 횟수·측정 조건**을 미리 정합니다(13주차 자료 10쪽).
+13주차 활동 6에서 정한 14주차 실험의 **변수·지표·반복 횟수·측정 조건**(2026-11-29 확정)과, 14주차 자료의 측정 공통 기준에 맞춰 **측정 전에** 더 정한 것(2026-12-02)을 적습니다.
 원논문 수치와 직접 비교하지 않고, **같은 조건에서 변수 하나만 바꾼 결과**를 비교합니다.
 
-> 상태: 확정(송유진 초안, 전원 검토, 2026-11-29). 입력 목록은 13주차 추가 사례 결과(`results/w13/`)로 확정했다. 스크립트 구현과 실행은 14주차.
+> 상태: 계획 확정(11/29, 송유진 초안·전원 검토) → 측정 기준 보강(12/2, 측정 전) → 스크립트 `experiments/sweep.py` → 본 측정 결과 `results/w14/`
+
+## 실행
+
+```bash
+uv run python experiments/sweep.py            # 본 측정: 실험 1·2·3 전부 → results/w14/ (커밋된 상태에서만 실행됨)
+uv run python experiments/sweep.py --check    # 다른 환경 재실행: 판정·연쇄·스텝이 results/w14/와 같은지 비교(파일은 바꾸지 않음)
+uv run python experiments/sweep.py --var T --values 5-17 --repeat 3   # 실험 하나만(예비 측정) → results/w14-only.tmp/ (커밋 안 함)
+```
+
+- 결과 요약(표 1~3과 그래프)은 `results/w14/README.md`, 원본은 `results/w14/exp*/raw.csv`입니다. 파일 구성은 아래 '측정 조건과 결과 파일'에 있습니다.
+- `--check`는 마지막에 `results/w14/repro.md`에 붙여 넣을 한 줄을 출력합니다.
 
 ## 실험 1 (주 실험): 임계값 T
 
@@ -30,13 +41,94 @@
 | 지표 | 체크포인트 수(논문에서 성능 비용을 정하는 검사 횟수의 대리값), 탐지 스텝, E10 탐지 여부 |
 | 반복 | 실험 1과 같음 |
 
-## (선택) 실험 3
+**실행 전 가설(12/2 측정 전에 추가):**
+- 윈도가 LRU라 W가 큰 윈도는 작은 윈도의 페이지를 항상 포함한다. 그래서 W를 키우면 어느 트레이스에서도 체크포인트 수가 늘지 않는다(같거나 줄어든다).
 
-- 판정 비교 방식: T = 11에서 ≥(11주차)와 >(논문 "exceeds")를 비교해 경계 11의 판정이 갈리는 것을 보인다.
-- 또는 연속 3개 윈도 누적(논문 Ⅶ-B 확장안) 켬/끔. E7(긴 gadget 끼워 넣기) 결과를 보고 정한다.
+## 실험 3 (선택 → 12/2 확정): 판정 방식
+
+11/29에는 "판정 비교 방식(≥ 대 >) 또는 연속 3개 윈도 누적(논문 Ⅶ-B 확장안) 중에서 E7 결과를 보고 정한다"로 두었습니다. 12/2에 **판정 비교 방식만** 하기로 정했습니다. 연속 3개 윈도 누적은 판정 정의(`docs/design.md` 1절)를 바꾸는 구현이라 남은 기간에 검증까지 마치기 어려워 구현하지 않고, 한계와 개선 방향으로 적습니다.
+
+| 항목 | 내용 |
+|---|---|
+| 변수 | 판정 방식 = `ge`(연쇄 ≥ T, 11주차 기준), `gt`(연쇄 > T, 논문 "exceeds") |
+| 고정 | T = 11, W = 8192, LBR 깊이 16, 정렬 검사 끔 |
+| 입력 | 실험 1과 같음 |
+| 지표 | 경계 트레이스(연쇄 11·10, 합성·실제)의 판정, 정상 오탐 수, 위반 탐지 수 |
+| 반복 | 실험 1과 같음 |
+
+**실행 전 가설(11/29의 "경계 11의 판정이 갈리는 것을 보인다"를 풀어 씀):**
+- 연쇄 11인 경계 트레이스는 `ge`에서 ROP, `gt`에서 정상으로 갈린다. 연쇄 10인 경계 트레이스는 둘 다 정상이다.
+
+## 측정 전에 더 정한 것 (2026-12-02)
+
+14주차 자료 4쪽의 측정 공통 기준(예열·반복 횟수·제외 기준은 측정 전에 정하고 결과를 본 뒤 바꾸지 않는다, 예비 측정과 본 측정을 구분한다)에 맞춰, 위 표가 정하지 않은 부분을 본 측정 전에 정합니다. 이 절을 커밋한 뒤에 본 측정을 합니다.
+
+### 입력 목록 (파일 단위)
+
+위 표의 입력을 저장소의 트레이스 파일로 옮긴 목록입니다. 스크립트의 `INPUTS`와 같습니다.
+
+| 그룹 | 수 | 트레이스 | 집계 |
+|---|---|---|---|
+| 정상 | 6 | `traces/synth/f1-normal`, `traces/real/f1-normal`, `traces/real/e12-empty`, `traces/real/e12-short`, `traces/real/e12-half`, `traces/real/e12-near-rbp` | 정상 오탐 수의 분모 |
+| 위반 | 19 | `traces/synth/f2-violation`, `traces/real/f2-violation`, `traces/real/f3-boundary-11`, `traces/real/f3-boundary-10`(E1), `traces/extra/e2-loop-chain`(C1), `traces/extra/e4-unaligned-chain`, `traces/extra/e5-jmp-mid`, `traces/extra/e5-ret-window-baseline`, `traces/extra/e5-jmp-window`(C3), `traces/extra/e7-long-every-10`(C4), `traces/extra/e7-long-after-11`, `traces/extra/e7-six-insn-gadget`, `traces/extra/e8-glue-same-page`(C5), `traces/extra/e8-glue-cross-page`(C6), `traces/extra/e10-in-window-only`(C7), `traces/extra/e10-in-window-then-libc`, `traces/extra/e11-pivot-first`, `traces/extra/e11-pivot-mid`, `traces/real/e9-short-system`(E9) | 위반 탐지 수의 분모 |
+| 참고 | 8 | `traces/synth/f3-boundary-11`, `traces/synth/f3-boundary-10`, `traces/extra/e6-lbr-ret25`, `traces/extra/e6-lbr-past-only-t11`, `traces/extra/e6-future-cap64`, `traces/extra/e6-future-snapshot32`, `traces/real/e12-buf-below`(C8), `traces/real/e12-buf-at`(C9) | 집계에 넣지 않고 트레이스별 표에만 싣는다 |
+
+- 파일 이름의 `.jsonl.gz`는 줄였습니다.
+- 정상·위반 그룹은 11/29 표의 입력 그대로입니다. `traces/extra/e4-align-check`는 `e4-unaligned-chain`과 스텝이 같은 파일(13주차에 `--align-check`로 돌리려고 따로 둔 것)이라, 정렬 검사를 끄는 이 실험에서는 하나만 씁니다.
+- 참고 그룹은 11/29 표에 없던 입력입니다. 가설 3(과거 연쇄만으로는 T ≥ 17을 넘지 못함)을 보려면 과거 연쇄만 남는 E6 트레이스가 필요하고, 실험 3은 합성 경계 트레이스(고정 사례)를 봐야 해서 함께 돌립니다. 13주차에 '반례 아님'으로 분류한 C8·C9도 여기에 둡니다. 집계(오탐 수·탐지 수)의 분모는 11/29 표대로 두려고 따로 묶었습니다.
+- `e6-lbr-past-only-t16`·`-t17`·`-t17-depth32`는 `-t11`과 스텝이 같은 파일이라 하나만 씁니다. `ex-*`는 형식 예시라 뺍니다.
+- 반례 C2(E4 `e4-ropgadget`)는 트레이스가 아니라 단위 테스트라 이 실험의 입력이 아닙니다.
+
+### 지표의 정의
+
+- **판정·연쇄 길이·탐지 스텝:** `ropecker.detector.detect` 결과의 `verdict`, `chain_len`(= `past_len` + `future_len`), 판정이 ROP일 때의 `checkpoint.step`. 한 줄 실행 명령(`python -m ropecker`)이 부르는 것과 같은 함수입니다.
+- **정상 오탐 수:** 정상 6개 중 판정이 ROP인 수. **위반 탐지 수:** 위반 19개 중 판정이 ROP인 수.
+- **execve 전 탐지:** `syscall:59`(execve)로 끝나는 위반 트레이스에서 탐지 스텝이 마지막 스텝(execve 스텝)보다 앞인지. execve로 끝나지 않는 트레이스는 해당 없음으로 둡니다.
+- **최대 연쇄:** 판정으로 멈추지 않고 트레이스 끝까지 갔을 때 모든 체크포인트의 연쇄 길이 중 최댓값.
+- **체크포인트 수:** 판정으로 멈추지 않고 트레이스 끝까지 셌을 때 생기는 체크포인트 수(`ropecker.window.checkpoints`). 탐지로 멈출 때까지 검사한 수(`n_checkpoints`)도 원본에 남깁니다.
+- **분석 시간:** 트레이스와 gadget DB를 메모리에 올린 뒤 `detect` 한 번에 걸린 시간(`time.perf_counter`). 파일 읽기와 프로세스 시작 시간은 넣지 않습니다.
+
+### 반복·예열·제외 기준
+
+- **결정적 지표**(판정·연쇄·스텝·체크포인트 수): 조건마다 3회 실행해 같은 값인지 확인합니다(11/29). 다르면 그 조건에 '불일치'를 표시하고 나온 값을 모두 싣습니다.
+- **분석 시간:** 조건마다 입력 전체를 **예열 1회**(값을 버림) 돌린 뒤 **5회** 잽니다(11/29의 5회). 대표값은 '입력 33개를 한 번씩 분석한 시간의 합'의 5회 중앙값이고, 범위는 최소~최대입니다. 시간을 재는 5회 가운데 앞의 3회로 결정적 지표가 같은지 확인하고, 5회가 모두 같은지도 함께 적습니다.
+- **예열을 두는 까닭:** 첫 실행은 명령 디코드 캐시(`Image`)가 비어 있어 느립니다(스크립트를 쓰면서 기본 조건으로 한 번 확인: 첫 실행 약 13 ms, 그 뒤 약 2 ms). 판정 결과에는 영향이 없습니다.
+- **제외 기준:** 없음. 잰 5회를 모두 쓰고, 튀는 값도 빼지 않습니다.
+- 결과를 본 뒤에는 입력 목록·반복 횟수·예열·제외 기준을 바꾸지 않습니다. 바꿔야 할 사정이 생기면 사유와 바꾼 날짜를 아래 '측정 기록'에 적습니다.
+- 분석 시간은 환경마다 달라서 참고값으로만 쓰고, 환경 사이 비교에는 쓰지 않습니다. 다른 환경 재실행(`--check`)은 결정적 지표만 비교합니다.
+
+### 예비 측정과 본 측정
+
+- **예비 측정:** 스크립트가 제대로 도는지 보려는 실행입니다. `--out results/<이름>.tmp`(`.gitignore`)로 내고 커밋하지 않으며, 보고서에 쓰지 않습니다. 한 날짜와 목적은 아래 '측정 기록'에 남깁니다.
+- **본 측정:** 이 문서와 스크립트가 main에 병합된 커밋에서, 작업 폴더에 고친 파일이 없는 상태로 `uv run python experiments/sweep.py`를 한 번 실행한 결과입니다. `results/w14/`에 커밋하고 최종 보고서는 이 결과만 인용합니다. 스크립트는 고친 파일이 있으면 본 측정을 거부합니다.
+
+### 결과 위치
+
+11/29에는 `experiments/results/`에 두기로 했지만, 14주차 자료 11쪽의 저장소 구조(`experiments/` = 실험 스크립트, `results/` = 실험 결과)에 맞춰 **`results/w14/`**로 바꿉니다(12/2, 측정 전).
 
 ## 측정 조건과 결과 파일
 
-- **기록할 조건:** OS(기준 macOS 27.2.1 arm64, 재실행 Windows 10/11·CI ubuntu), Python 3.11.15, capstone 5.0.9, pyelftools 0.33(`uv.lock`), gadget DB의 sha256(`data/gadgets` 헤더), 저장소 커밋, 입력 트레이스 목록과 sha256, 실행 명령
-- **실행 명령(14주차 구현 예정):** `uv run python experiments/sweep.py --var T --values 5-17 --repeat 3`
-- **결과:** `experiments/results/`에 CSV와 Markdown 표로 커밋하고, 최종 보고서(`docs/final_report.md` 6장)에 인용한다.
+- **기록하는 조건(`results/w14/env.json`):** OS와 CPU 종류, Python·capstone·pyelftools 버전, gadget DB 파일의 sha256, 저장소 커밋, 입력 트레이스 목록과 sha256, 실행 명령, 반복·예열 횟수, 시작·끝 시각. 컴퓨터 이름·사용자 이름·절대 경로는 기록하지 않습니다.
+- **기준 환경:** macOS(arm64), Python 3.11(`uv.lock`). 재실행은 Windows 10·11과 CI(ubuntu)에서 합니다.
+
+| 파일 | 내용 | 환경이 달라도 같은가 |
+|---|---|---|
+| `results/w14/README.md` | 결과 요약: 표 1~3, 트레이스별 표, 그래프, 조건 | 시간 열만 다름 |
+| `results/w14/env.json` | 조건 기록 | 다름 |
+| `results/w14/inputs.csv` | 입력 목록(그룹, 경로, sha256, 스텝 수, 끝) | 같음 |
+| `results/w14/exp*/by-trace.csv` | 조건 × 트레이스의 판정·연쇄·스텝·체크포인트 수 | 같음 |
+| `results/w14/exp*/summary.csv` | 조건별 집계(오탐 수·탐지 수 등) | 같음 |
+| `results/w14/exp*/raw.csv` | 원본: 조건 × 트레이스 × 반복 한 줄(시간 포함) | 시간만 다름 |
+| `results/w14/exp*/timing.csv` | 조건별 분석 시간(회차별 합, 중앙값, 최소~최대) | 다름 |
+| `results/w14/exp*/run.log` | 실행 로그 | 다름 |
+| `results/w14/exp*/*.svg` | 그래프 | 같음 |
+| `results/w14/deterministic.sha256` | '같음'인 CSV들의 지문. `--check`가 이 값과 비교한다 | 같음 |
+| `results/w14/repro.md` | 다른 환경 재실행 기록(사람이 한 줄씩 추가) | — |
+
+## 측정 기록
+
+| 날짜 | 구분 | 무엇을 | 비고 |
+|---|---|---|---|
+| 2026-12-02 | 예비 | 스크립트를 쓰면서 기본 조건(T=11, W=8192)으로 실제 정상 트레이스 1개의 `detect` 시간을 3번 잼 | 예열이 필요한지 보려는 것. 결과 표에는 쓰지 않음 |
+| 2026-12-02 | 예비 | 커밋 전 작업 폴더에서 전체 조건을 `--out results/w14-pre.tmp`로 실행(macOS arm64). 실험 하나만 돌리는 `--var`와 `--check` 흐름도 확인 | 스크립트·표·그래프가 제대로 나오는지 보려는 것. 전체 실행의 결정적 결과 지문은 매번 같음(`9961e3653034`). 627행(입력 33개 × 조건 19개)을 한 줄 실행 명령의 출력과 대조해 모두 같음. 이 절의 기준은 이 실행보다 먼저 적었고 실행 뒤에 바꾸지 않았다. 결과는 커밋하지 않고 보고서에 쓰지 않음 |
+| (본 측정 뒤 기입) | 본 | main에 병합된 커밋에서 `uv run python experiments/sweep.py` | 커밋 번호와 결정적 결과 지문은 `results/w14/env.json` |
