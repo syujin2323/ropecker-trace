@@ -1,0 +1,34 @@
+group,trace,tag,sha256,steps,trace_end
+정상,traces/synth/f1-normal.jsonl.gz,F1 합성,93ba13b1214f5bb07f92a60ab5d29d726eda38442fbc337dc2cccecb569af946,8,exit:0
+정상,traces/real/f1-normal.jsonl.gz,F1 실제,e14f98f3a62ef2f1f93db69ba2e4e6e895d5d2543dbae359ce5904d3d36d8d8c,9368,exit:0
+정상,traces/real/e12-empty.jsonl.gz,E12,5c9ddddd16989d16783830d081be0904c1f9326d4d3a46c831cf734d658c8b29,9368,exit:0
+정상,traces/real/e12-short.jsonl.gz,E12,91898047f1156cb088015894ea07fca4d2bcc0697bed2aacfe25c235a264b5e1,9368,exit:0
+정상,traces/real/e12-half.jsonl.gz,E12,8ef1350c81804e5185346302e9457351d13892d790230eeed6fd18e75002116a,9368,exit:0
+정상,traces/real/e12-near-rbp.jsonl.gz,E12,548b36ba6bdf9e9ab58e66644b55f2cdb787c65f82cf6d2a9eed54ba47cdcfee,9368,exit:0
+위반,traces/synth/f2-violation.jsonl.gz,F2 합성,bbab5c9f55ef371cdf5ddea3dd10f5755ea805df24af9fac711bf2bdffc3db34,24,syscall:59
+위반,traces/real/f2-violation.jsonl.gz,F2 실제,a88566c39ea43b51faef95b99011e57e8f89ee404495164caa2488b249cb3422,8443,syscall:59
+위반,traces/real/f3-boundary-11.jsonl.gz,E1 실제 경계 11,15d4e812096c0322dfc340a3f2fd9ef169fa28a20c8ad7cf2aa32fa424e54961,8436,syscall:59
+위반,traces/real/f3-boundary-10.jsonl.gz,E1 실제 경계 10,a5a08e138d4a5856a592fdd0ea72a64ae92c43c2539380f476a7293883f02ad9,8435,syscall:59
+위반,traces/extra/e2-loop-chain.jsonl.gz,E2 · C1,b95f0e2472bc334c4ca798668c60950463b749533dc4fa706318643065660a5e,17,syscall:59
+위반,traces/extra/e4-unaligned-chain.jsonl.gz,E4,c6ad125757193e60decd76ab867d8bbc6df86b50bd5cc49894bcf66c1cb39223,16,syscall:59
+위반,traces/extra/e5-jmp-mid.jsonl.gz,E5,42ed0e9e7b92e4c7f45db8e0c11793d65924ad02eb05a70462eac083ead602fc,20,syscall:59
+위반,traces/extra/e5-ret-window-baseline.jsonl.gz,E5,85ab4fd03a8f9938ce567fa7071b7f2f5214135f58f6e11ed7c3932cede54dfe,16,max_steps
+위반,traces/extra/e5-jmp-window.jsonl.gz,E5 · C3,b8a095889297fb17b89273d8430147df3df25547d8e386d81d7b392865f8a420,16,max_steps
+위반,traces/extra/e7-long-every-10.jsonl.gz,E7 · C4,d4ba561a81949e2276163ad012fb9d211277fe99ef434812db7c3e7890f82c23,48,syscall:59
+위반,traces/extra/e7-long-after-11.jsonl.gz,E7,3e908388ebbd65d68003ac7419b64be06d53d641c5a33e2497c6df1163e78db4,33,syscall:59
+위반,traces/extra/e7-six-insn-gadget.jsonl.gz,E7,9fa0f4a6acaa1bb019697421a7aa28a29a275f943e6bde51f730324bbf0ccbb2,30,syscall:59
+위반,traces/extra/e8-glue-same-page.jsonl.gz,E8 · C5,a69bd9b9c44fa9fcfa214e823f86ebea7ea7ad3b3719c1194a1f212879025c22,29,syscall:59
+위반,traces/extra/e8-glue-cross-page.jsonl.gz,E8 · C6,e10aaad761c1955f596814fd0f4577a33cf81088d83af1463708b8e2ba97e94d,29,syscall:59
+위반,traces/extra/e10-in-window-only.jsonl.gz,E10 · C7,2a50ef25707458304c5b50c067785a5916ac52fbc6f9a1ab567b89d4e33e95da,15,max_steps
+위반,traces/extra/e10-in-window-then-libc.jsonl.gz,E10,53ccbfb729cc9c3d14ba5d22f00cc72b2e376c7fdda6297ec914dff606fdf312,16,max_steps
+위반,traces/extra/e11-pivot-first.jsonl.gz,E11,56f689d3ddc8f6d5a3cd58fb2e1b1c7550db00f56741fa940e386be6817aa4dc,21,syscall:59
+위반,traces/extra/e11-pivot-mid.jsonl.gz,E11,d54c197d53a097b50881edc24accda7f15b050269410d610bbfb964e1545976e,24,syscall:59
+위반,traces/real/e9-short-system.jsonl.gz,E9,f819ee8314cf5dd7eed9adc30363efb20f91e322cced98de9dec888b0ca89a69,8884,syscall:9
+참고,traces/synth/f3-boundary-11.jsonl.gz,F3 합성 경계 11,a53b4bad18fca647af370b28b850450b92235fc6e64be254a0bc13b0c4a4aec1,18,max_steps
+참고,traces/synth/f3-boundary-10.jsonl.gz,F3 합성 경계 10,453a6115033b54cc77e411fce65e7b72346978038dbfb9c4a93f3981ae655c3f,17,max_steps
+참고,traces/extra/e6-lbr-ret25.jsonl.gz,E6,7a84f064b64ad509dbff3c7c5581968c0931461c4765fd15cad003e75d910fdf,29,syscall:59
+참고,traces/extra/e6-lbr-past-only-t11.jsonl.gz,E6 과거 연쇄만,db952df3c7bbbfe6164f02d8c3fbf439b9fd69435f1f11458c6a4dfb615a4ab7,23,syscall:59
+참고,traces/extra/e6-future-cap64.jsonl.gz,E6,e60a2c931feca8a5fcceb7b56870fa3b03e2c921711336ada90678f25f0712f2,74,syscall:59
+참고,traces/extra/e6-future-snapshot32.jsonl.gz,E6,2753e6ad8c6ac0dc4168246cf5d1fbe22486229a85b18a395bf9fde59bc25d80,74,syscall:59
+참고,traces/real/e12-buf-below.jsonl.gz,E12 · C8,e6f7ad8ea45746b29ed90b8e4fa60f36bea73f87e2fd2061136351d5da6d5796,8424,signal:SIGSEGV
+참고,traces/real/e12-buf-at.jsonl.gz,E12 · C9,1ad9ec86bb12f84ec4c718e14558ed97a8b1df38b86445c0126f432a04bc5417,8424,signal:SIGSEGV

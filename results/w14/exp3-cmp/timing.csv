@@ -1,0 +1,3 @@
+experiment,var,value,runs,total_ms_run1,total_ms_run2,total_ms_run3,total_ms_run4,total_ms_run5,median_ms,min_ms,max_ms,real_normal_median_ms
+exp3-cmp,cmp,ge,5,20.027,19.970,19.606,19.495,19.691,19.691,19.495,20.027,1.803
+exp3-cmp,cmp,gt,5,19.508,19.501,19.480,19.415,19.621,19.501,19.415,19.621,1.753
