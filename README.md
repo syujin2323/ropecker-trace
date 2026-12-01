@@ -33,7 +33,7 @@
 git clone https://github.com/syujin2323/ropecker-trace.git
 cd ropecker-trace
 uv sync          # Python 3.11 + capstone, pyelftools, pytest (uv.lock 그대로) + 이 저장소(src/ropecker)를 편집 가능으로 설치
-uv run pytest    # 178 passed, 1 skipped (skip 1개는 14주차 본 측정 결과가 커밋되면 재현 검사로 바뀜)
+uv run pytest    # 179 passed (14주차 실험 결과가 이 환경에서도 같은지 보는 재현 검사 포함)
 ```
 
 - Windows PowerShell에서 한글이 깨지면 먼저 `$env:PYTHONUTF8 = "1"`을 실행합니다(CI도 같은 설정).
@@ -129,7 +129,8 @@ uv run python experiments/sweep.py --var T --values 5-17 --repeat 3   # 실험 �
 uv run python experiments/sweep.py            # 본 측정: 실험 1·2·3 → results/w14/ (고친 파일이 없는 커밋 상태에서만 실행됨)
 ```
 
-- 결과 요약(표와 그래프)은 `results/w14/README.md`, 원본은 `results/w14/exp*/raw.csv`입니다(본 측정 뒤에 생깁니다).
+- 결과 요약(표와 그래프)은 [results/w14/README.md](results/w14/README.md), 원본은 `results/w14/exp*/raw.csv`입니다.
+- 본 측정(2026-12-02, 커밋 `e74bce6`): 모든 조건에서 정상 오탐은 0건입니다. 위반 19개 가운데 T=5에서 16개, T=11에서 11개, T=17에서 4개를 탐지합니다(표 1). 실제 정상 트레이스의 체크포인트 수는 W=4,096에서 346개, W=20,480에서 161개입니다(표 3). 판정을 연쇄 > T로 바꾸면 탐지가 11개에서 9개로 줄어듭니다(표 5).
 - 판정·연쇄·스텝·체크포인트 수는 같은 입력이면 어느 환경에서나 같습니다. `--check`와 CI의 `tests/test_sweep.py`가 커밋된 결과와 비교하고, 재실행 기록은 `results/w14/repro.md`에 남깁니다.
 
 ## 결과 위치와 출력의 의미
@@ -168,11 +169,11 @@ uv run python experiments/sweep.py            # 본 측정: 실험 1·2·3 → r
 | `scripts/run_cases.py` 보호 적용 전·후 비교표, CLI 판정 로그(`--verbose`) | infra | ✅ 적용 전·후 비교표(적용 후 판정 일치 8 · 미구현 0)·판정 로그 | W12 |
 | `cases/extra`·`extra.py` 추가 사례 형식·검사, `synth.py --extra` 합성 스펙, `run_cases.py --cases` 실행·반례 목록 | infra | ✅ | W13 (11/24) |
 | 추가 사례 E1~E12 실행·반례 분류 | all | ✅ E1~E12 실행·분류(기대와 다름 9: 원논문 한계 4 · 명세상 미지원 3 · 반례 아님 2, 고친 구현 버그 2) · ✅ 반례 분류표 C1~C9(`results/w13/compare.md`, w13.md 2절) | W13 (11/30) |
-| `experiments/` 14주차 실험(주 T=5~17, 보조 W, 선택 판정 방식) | infra | ✅ 계획 확정(11/29)·측정 기준 보강(12/2, `experiments/README.md`) · ✅ `sweep.py`(본 측정·`--check` 재실행 비교) · ⬜ 본 측정 결과 `results/w14/` | W14 |
+| `experiments/` 14주차 실험(주 T=5~17, 보조 W, 선택 판정 방식) | infra | ✅ 계획 확정(11/29)·측정 기준 보강(12/2, `experiments/README.md`) · ✅ `sweep.py`(본 측정·`--check` 재실행 비교) · ✅ 본 측정(2026-12-02) 결과 `results/w14/` | W14 |
 | 저장소 구조를 14주차 자료에 맞춤(`src/`, `cases/fixed/`, `report/`) | infra | ✅ 12/2 (실행 명령과 결과는 그대로) | W14 |
 | 최종 보고서 `docs/final_report.md` → `report/final_report.pdf`, 최종 반례 목록 `docs/counterexamples.md` | all | ⬜ 틀과 담당 칸(12/2) → 각자 작성 | W14 |
 
-레인별 계약 예시 테스트(`tests/test_<모듈>.py`)는 미구현이면 xfail로 표시되고, 구현이 들어오면 저절로 pass/fail로 바뀝니다. 모든 레인이 구현되어 xfail은 없습니다(12/2 기준 `uv run pytest`: 178 passed, 1 skipped — skip은 본 측정 결과가 커밋되면 도는 재현 검사). 추가 사례 형식 검사는 `tests/test_extra.py`가 합니다.
+레인별 계약 예시 테스트(`tests/test_<모듈>.py`)는 미구현이면 xfail로 표시되고, 구현이 들어오면 저절로 pass/fail로 바뀝니다. 모든 레인이 구현되어 xfail은 없습니다(12/2 기준 `uv run pytest`: 179 passed — 14주차 실험 결과의 재현 검사 포함). 추가 사례 형식 검사는 `tests/test_extra.py`가 합니다.
 
 ## 저장소 구조
 
