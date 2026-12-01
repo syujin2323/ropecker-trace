@@ -3,7 +3,7 @@
 13주차 활동 6에서 정한 14주차 실험의 **변수·지표·반복 횟수·측정 조건**(2026-11-29 확정)과, 14주차 자료의 측정 공통 기준에 맞춰 **측정 전에** 더 정한 것(2026-12-02)을 적습니다.
 원논문 수치와 직접 비교하지 않고, **같은 조건에서 변수 하나만 바꾼 결과**를 비교합니다.
 
-> 상태: 계획 확정(11/29, 송유진 초안·전원 검토) → 측정 기준 보강(12/2, 측정 전) → 스크립트 `experiments/sweep.py` → 본 측정 결과 `results/w14/`
+> 상태: 계획 확정(11/29, 송유진 초안·전원 검토) → 측정 기준 보강(12/2, 측정 전) → 스크립트 `experiments/sweep.py` → 본 측정(2026-12-02, 커밋 `e74bce6`) 결과 `results/w14/`
 
 ## 실행
 
@@ -13,7 +13,7 @@ uv run python experiments/sweep.py --check    # 다른 환경 재실행: 판정�
 uv run python experiments/sweep.py --var T --values 5-17 --repeat 3   # 실험 하나만(예비 측정) → results/w14-only.tmp/ (커밋 안 함)
 ```
 
-- 결과 요약(표 1~3과 그래프)은 `results/w14/README.md`, 원본은 `results/w14/exp*/raw.csv`입니다. 파일 구성은 아래 '측정 조건과 결과 파일'에 있습니다.
+- 결과 요약(표 1~6과 그래프)은 `results/w14/README.md`, 원본은 `results/w14/exp*/raw.csv`입니다. 파일 구성은 아래 '측정 조건과 결과 파일'에 있습니다.
 - `--check`는 마지막에 `results/w14/repro.md`에 붙여 넣을 한 줄을 출력합니다.
 
 ## 실험 1 (주 실험): 임계값 T
@@ -113,7 +113,7 @@ uv run python experiments/sweep.py --var T --values 5-17 --repeat 3   # 실험 �
 
 | 파일 | 내용 | 환경이 달라도 같은가 |
 |---|---|---|
-| `results/w14/README.md` | 결과 요약: 표 1~3, 트레이스별 표, 그래프, 조건 | 시간 열만 다름 |
+| `results/w14/README.md` | 결과 요약: 표 1~6(실험마다 집계 표와 트레이스별 표), 그래프, 조건 | 실행 시각·환경 줄과 시간 열이 다름 |
 | `results/w14/env.json` | 조건 기록 | 다름 |
 | `results/w14/inputs.csv` | 입력 목록(그룹, 경로, sha256, 스텝 수, 끝) | 같음 |
 | `results/w14/exp*/by-trace.csv` | 조건 × 트레이스의 판정·연쇄·스텝·체크포인트 수 | 같음 |
@@ -122,7 +122,7 @@ uv run python experiments/sweep.py --var T --values 5-17 --repeat 3   # 실험 �
 | `results/w14/exp*/timing.csv` | 조건별 분석 시간(회차별 합, 중앙값, 최소~최대) | 다름 |
 | `results/w14/exp*/run.log` | 실행 로그 | 다름 |
 | `results/w14/exp*/*.svg` | 그래프 | 같음 |
-| `results/w14/deterministic.sha256` | '같음'인 CSV들의 지문. `--check`가 이 값과 비교한다 | 같음 |
+| `results/w14/deterministic.sha256` | '같음'인 CSV들의 지문. `--check`는 그 CSV들을 줄 단위로 비교하고, 같은 방식으로 계산한 지문을 출력한다 | 같음 |
 | `results/w14/repro.md` | 다른 환경 재실행 기록(사람이 한 줄씩 추가) | — |
 
 ## 측정 기록
@@ -131,4 +131,4 @@ uv run python experiments/sweep.py --var T --values 5-17 --repeat 3   # 실험 �
 |---|---|---|---|
 | 2026-12-02 | 예비 | 스크립트를 쓰면서 기본 조건(T=11, W=8192)으로 실제 정상 트레이스 1개의 `detect` 시간을 3번 잼 | 예열이 필요한지 보려는 것. 결과 표에는 쓰지 않음 |
 | 2026-12-02 | 예비 | 커밋 전 작업 폴더에서 전체 조건을 `--out results/w14-pre.tmp`로 실행(macOS arm64). 실험 하나만 돌리는 `--var`와 `--check` 흐름도 확인 | 스크립트·표·그래프가 제대로 나오는지 보려는 것. 전체 실행의 결정적 결과 지문은 매번 같음(`9961e3653034`). 627행(입력 33개 × 조건 19개)을 한 줄 실행 명령의 출력과 대조해 모두 같음. 이 절의 기준은 이 실행보다 먼저 적었고 실행 뒤에 바꾸지 않았다. 결과는 커밋하지 않고 보고서에 쓰지 않음 |
-| (본 측정 뒤 기입) | 본 | main에 병합된 커밋에서 `uv run python experiments/sweep.py` | 커밋 번호와 결정적 결과 지문은 `results/w14/env.json` |
+| 2026-12-02 | 본 | main에 병합된 커밋 `e74bce6`에서 고친 파일 없이 `uv run python experiments/sweep.py`를 한 번 실행(macOS-27.2.1-arm64-arm-64bit) | 결과 `results/w14/`. 결정적 결과 지문 `9961e3653034`(예비 측정의 지문과 같다). 모든 조건에서 반복 3회가 같음. 입력·반복·예열·제외 기준은 이 문서에 적은 그대로 |
