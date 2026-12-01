@@ -1,9 +1,9 @@
-"""11주차 동결 검증 사례(cases/frozen.json)를 그대로 실행한다.
+"""11주차 동결 검증 사례(cases/fixed/frozen.json)를 그대로 실행한다.
 
 - 사례 문구·기대값을 바꾸면 test_frozen_cases_unchanged가 실패한다(과목 고정 규칙).
 - 트레이스: traces/synth/<check id>.jsonl.gz(기준, M0에서 생성)와 traces/real/<check id>.jsonl.gz(W12 수집).
   파일이 아직 없으면 skip, 분석 모듈이 미구현이면 xfail(conftest).
-- '기대와 일치' 기준은 ropecker/cases.py의 judge이고, scripts/run_cases.py 비교표도 같은 함수를 쓴다.
+- '기대와 일치' 기준은 src/ropecker/cases.py의 judge이고, scripts/run_cases.py 비교표도 같은 함수를 쓴다.
 - 실제 트레이스 결과가 기대와 다르면 기대값을 고치지 말고 cases/extra에 반례로 기록한다.
 """
 

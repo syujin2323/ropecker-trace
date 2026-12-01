@@ -30,7 +30,7 @@ RESERVED_ARGS = frozenset({"--trace", "--json", "--no-check", "--verbose", "-v",
 CASE_ID = re.compile(r"^E\d+$")
 CHECK_ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
-# 합성 스펙(synth) 문법 — 뜻은 cases/extra/README.md "합성 트레이스 스펙", 만드는 코드는 ropecker/synth.py
+# 합성 스펙(synth) 문법 — 뜻은 cases/extra/README.md "합성 트레이스 스펙", 만드는 코드는 src/ropecker/synth.py
 SYNTH_KEYS = frozenset({"chain", "ending", "stack_qwords"})
 SYNTH_ENDINGS = ("execve", "stop", "none")
 ENTRY_KINDS = ("pick", "addr", "nongadget")  # 체인 항목마다 정확히 하나

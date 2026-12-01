@@ -29,7 +29,7 @@ from .gadgetdb import GadgetDB
 from .image import Image, classify, exec_segments, module_entry
 from .model import TRACE_FMT, TRACE_V, Gadget, Step, Trace, hx, parse_addr
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]  # 저장소 루트(src/ropecker/ 의 두 단계 위)
 ROP_VAULT = "target/bin/rop_vault"
 LIBC = "target/sysroot/lib/x86_64-linux-gnu/libc.so.6"
 LIBC_BASE = 0x7FFFF7D80000  # 합성용 libc 로드 주소(페이지 정렬)

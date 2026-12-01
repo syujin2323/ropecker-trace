@@ -1,6 +1,6 @@
 """보호 적용 전·후 비교 실행기 (12주차 활동 4·5, 13주차 활동 2·3).
 
-동결 사례(cases/frozen.json)의 트레이스마다 README의 한 줄 명령을 두 번 실행한다.
+동결 사례(cases/fixed/frozen.json)의 트레이스마다 README의 한 줄 명령을 두 번 실행한다.
   보호 적용 전: python -m ropecker --trace <트레이스> --window W --threshold T --cmp C --no-check
   보호 적용 후: python -m ropecker --trace <트레이스> --window W --threshold T --cmp C --verbose
 콘솔 출력은 runs/<check id>-<synth|real>.<before|after>.log, 결과 JSON은 같은 이름의 .json에 남기고,
@@ -37,7 +37,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))  # `python scripts/run_cases.py`로 실행해도 ropecker를 찾게 한다
+SRC = ROOT / "src"  # 구현 코드(src/ropecker/)
+sys.path.insert(0, str(SRC))  # `python scripts/run_cases.py`로 실행해도 ropecker를 찾게 한다
 
 from ropecker.cases import TRACE_KINDS, describe_expect, iter_checks, judge, load_frozen, trace_path  # noqa: E402
 
@@ -46,6 +47,13 @@ EXTRA_OUT = Path("results") / "w13"
 ONLY_OUT = Path("results") / "w13-only.tmp"  # --only(일부 실행)의 기본 결과 폴더, .gitignore의 results/*.tmp/
 KIND_NAMES = {"synth": "합성", "real": "실제 수집"}
 EXECVE_END = "syscall:59"  # 위반 트레이스의 피해: execve 도달 = 셸 실행
+
+
+def _child_env() -> dict:
+    """자식 프로세스(CLI·pytest)의 환경. 설치 상태와 무관하게 이 저장소의 src/ropecker를 쓰게 한다."""
+    old = os.environ.get("PYTHONPATH")
+    path = str(SRC) if not old else str(SRC) + os.pathsep + old
+    return {**os.environ, "PYTHONPATH": path, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
 
 
 def _rel(path: Path, start: Path = ROOT) -> str:
@@ -76,7 +84,7 @@ def run_cli(trace: Path, params: dict, mode: str, runs: Path, name: str, extra_a
         text=True,
         encoding="utf-8",
         errors="replace",
-        env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
+        env=_child_env(),
         check=False,
     )
     command = " ".join(["python -m ropecker", *args])
@@ -190,7 +198,7 @@ def run_pytest(node: str, runs: Path, name: str) -> dict:
             text=True,
             encoding="utf-8",
             errors="replace",
-            env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
+            env=_child_env(),
             check=False,
         )
         counts = junit_counts(xml_path.read_text(encoding="utf-8")) if xml_path.exists() else None
@@ -369,7 +377,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def run_frozen(out: Path) -> int:
-    """동결 사례(cases/frozen.json)를 실행해 out/compare.md를 만든다(12주차)."""
+    """동결 사례(cases/fixed/frozen.json)를 실행해 out/compare.md를 만든다(12주차)."""
     runs = out / "runs"
     runs.mkdir(parents=True, exist_ok=True)
 

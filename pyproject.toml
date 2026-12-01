@@ -16,13 +16,21 @@ dev = [
     "ropgadget>=7.4",
 ]
 
-[tool.uv]
-# 설치 가능한 패키지로 만들지 않고, 저장소 루트에서 `python -m ropecker`로 실행한다.
-package = false
+[build-system]
+# 구현 코드는 src/ropecker/에 둔다(14주차 자료의 저장소 구조). `uv sync`가 이 저장소를 편집 가능(editable)으로
+# 설치하므로 저장소 루트에서 `python -m ropecker`가 전과 같이 돈다(pull한 뒤에는 `uv sync`를 한 번 실행).
+# setuptools를 쓰는 까닭: Python 3.11은 .pth를 로캘 인코딩으로 읽는데, setuptools는 같은 인코딩으로 써 주어
+# Windows에서 저장소 경로에 한글이 있어도 깨지지 않는다.
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+# src: 설치 없이도 ropecker를 찾는다. ".": tests가 scripts/·experiments/의 스크립트를 가져온다.
+pythonpath = ["src", "."]
 addopts = "-ra"
 
 [tool.ruff]
