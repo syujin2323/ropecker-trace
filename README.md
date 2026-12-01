@@ -5,6 +5,7 @@
 - 논문: Cheng et al., *ROPecker: A Generic and Practical Approach for Defending Against ROP Attacks*, NDSS 2014 ([PDF](https://www.ndss-symposium.org/wp-content/uploads/2017/09/02_1_1.pdf))
 - 팀: 6조 — 송유진(팀장, 기반·CLI·비교 실행기), 심형섭(과거 연쇄·통합 판정), 김종훈(gadget DB), 안세진(트레이스 수집), 김수영(윈도·미래 연쇄)
 - 저장소: https://github.com/syujin2323/ropecker-trace (이 문서의 상대 경로와 링크는 저장소 루트 기준입니다)
+- 최종 보고서: `report/final_report.pdf` (원고 [docs/final_report.md](docs/final_report.md), 14주차 작성 중)
 - 원 논문은 커널 모듈과 CPU의 LBR을 쓰지만, 이 저장소는 **실행 트레이스(명령어 주소 시퀀스)**를 입력받아 같은 판정 로직(과거 연쇄 + 미래 연쇄 ≥ T)을 재현합니다. 정의·형식·원논문과의 차이는 [docs/design.md](docs/design.md)에 있습니다.
 
 ## 실행 환경
@@ -31,11 +32,12 @@
 ```bash
 git clone https://github.com/syujin2323/ropecker-trace.git
 cd ropecker-trace
-uv sync          # Python 3.11 + capstone, pyelftools, pytest (uv.lock 그대로)
-uv run pytest    # 164 passed (13주차 실제 경계 트레이스 수집·셸 시연 정적 테스트 포함, skip 없음)
+uv sync          # Python 3.11 + capstone, pyelftools, pytest (uv.lock 그대로) + 이 저장소(src/ropecker)를 편집 가능으로 설치
+uv run pytest    # 178 passed, 1 skipped (skip 1개는 14주차 본 측정 결과가 커밋되면 재현 검사로 바뀜)
 ```
 
 - Windows PowerShell에서 한글이 깨지면 먼저 `$env:PYTHONUTF8 = "1"`을 실행합니다(CI도 같은 설정).
+- 구현 코드는 `src/ropecker/`에 있고 `uv sync`가 이 저장소를 가상 환경에 연결해 줍니다. 그래서 `git pull`로 구조가 바뀐 판을 받은 뒤에는 `uv sync`를 한 번 다시 실행합니다(`uv run …`은 알아서 맞춥니다).
 
 ## 한 줄 실행
 
@@ -64,7 +66,7 @@ uv run python -m ropecker --trace traces/synth/f2-violation.jsonl.gz --window 81
 
 ## 검증 사례
 
-11주차 보고서(11/16 재제출본) 4.5의 정상·위반·경계 사례입니다. 문구와 기대 결과는 `cases/frozen.json`에 그대로 두고, `tests/test_frozen.py`가 해시로 잠가 바꾸지 않습니다. 모호했던 판정 기준을 코드·출력값으로 정한 내용은 `docs/design.md` 2절에 있습니다.
+11주차 보고서(11/16 재제출본) 4.5의 정상·위반·경계 사례입니다. 문구와 기대 결과는 `cases/fixed/frozen.json`에 그대로 두고, `tests/test_frozen.py`가 해시로 잠가 바꾸지 않습니다. 모호했던 판정 기준을 코드·출력값으로 정한 내용은 `docs/design.md` 2절에 있습니다.
 
 | 구분 | 입력 | 기대 결과 | 트레이스 (check id) |
 |---|---|---|---|
@@ -111,11 +113,42 @@ uv run python scripts/run_cases.py --cases cases/extra --only E7    # 자기 사
 uv run python scripts/run_cases.py --cases cases/extra              # 전체 → results/w13/compare.md(사례 표 + 반례 목록), results/w13/runs/
 ```
 
+## 실험 (14주차)
+
+변수 하나만 바꿔 가며 같은 입력 33개(정상 6 · 위반 19 · 참고 8)를 판정합니다. 변수·고정값·입력 목록·지표·반복·예열·제외 기준은 [experiments/README.md](experiments/README.md)에 측정 전에 정해 두었습니다.
+
+| 실험 | 바꾸는 값 | 고정 |
+|---|---|---|
+| 1 (주) | 임계값 T = 5~17 | W=8192, 판정 연쇄 ≥ T, LBR 깊이 16, 정렬 검사 끔 |
+| 2 (보조) | 윈도 크기 W = 4096·8192·16384·20480 | T=11, 판정 연쇄 ≥ T |
+| 3 (선택) | 판정 방식 ≥ 대 > | T=11, W=8192 |
+
+```bash
+uv run python experiments/sweep.py --check    # 다시 돌려서 판정·연쇄·스텝이 results/w14/와 같은지 비교(파일은 바꾸지 않음)
+uv run python experiments/sweep.py --var T --values 5-17 --repeat 3   # 실험 하나만 → results/w14-only.tmp/ (커밋 안 함)
+uv run python experiments/sweep.py            # 본 측정: 실험 1·2·3 → results/w14/ (고친 파일이 없는 커밋 상태에서만 실행됨)
+```
+
+- 결과 요약(표와 그래프)은 `results/w14/README.md`, 원본은 `results/w14/exp*/raw.csv`입니다(본 측정 뒤에 생깁니다).
+- 판정·연쇄·스텝·체크포인트 수는 같은 입력이면 어느 환경에서나 같습니다. `--check`와 CI의 `tests/test_sweep.py`가 커밋된 결과와 비교하고, 재실행 기록은 `results/w14/repro.md`에 남깁니다.
+
+## 결과 위치와 출력의 의미
+
+| 무엇 | 어디 | 읽는 법 |
+|---|---|---|
+| 한 줄 실행의 화면 출력 | 터미널, `--json 경로`로 파일 저장 | `판정: ROP`면 연쇄 길이가 기준에 닿아 그 체크포인트에서 멈춘 것, `판정: 정상`이면 가장 긴 연쇄를 보여 줍니다. 종료 코드 0 정상 · 1 ROP · 2 오류. 형식은 `docs/design.md` 5절 |
+| 고정 사례 3종의 보호 적용 전·후 | `results/w12/compare.md`, `results/w12/runs/` | 표 한 행 = 트레이스 하나. `*.before.log`는 탐지 없이 실행한 요약, `*.after.log`는 체크포인트별 판정 로그 |
+| 13주차 추가 사례 44건과 반례 목록 | `results/w13/compare.md`, `results/w13/runs/` | '기대와 다름'이 반례(C1~C9)이고 분류·근거가 함께 있습니다. 수정 전 결과는 `results/w13/E*-before-fix/` |
+| 14주차 실험 | `results/w14/README.md`, `results/w14/exp*/` | 표 1~6과 그래프. `by-trace.csv`는 조건 × 트레이스, `raw.csv`는 반복마다 한 줄, `env.json`은 측정 조건 |
+| 최종 반례 목록 | `docs/counterexamples.md` | 13주차 분류에 14주차 실험 결과와 재점검을 더한 목록 |
+| 최종 보고서 | `report/final_report.pdf` | 원고는 `docs/final_report.md` |
+| AI 활용 기록 | `docs/ai-log.md` | 사람·날짜별 요청, AI가 쓴 부분, 직접 확인한 부분 |
+
 ## 원논문과의 차이
 
 - 커널 모듈·page fault·CPU의 LBR 대신 기록된 실행 트레이스를 사용자 공간에서 분석합니다. LBR은 트레이스의 최근 간접 분기 16개로 흉내 냅니다(§II-B).
 - 판정은 11주차 보고서대로 연쇄 ≥ T(기본 T=11)입니다. 논문은 T 초과("exceeds")이며 `--cmp gt`로 논문 기준 판정도 볼 수 있습니다.
-- 미래 연쇄는 ret gadget만 따라갑니다. jmp·call gadget과 rsp 변화를 알 수 없는 gadget(`leave` 등)에서 멈추며, 논문의 jmp 에뮬레이션(§V-C)은 13주차에 다룹니다.
+- 미래 연쇄는 ret gadget만 따라갑니다. jmp·call gadget과 rsp 변화를 알 수 없는 gadget(`leave` 등)에서는 그 gadget까지 세고 멈춥니다. 논문의 jmp 에뮬레이션(§V-C)은 트레이스에 레지스터 값이 없어 하지 않습니다(13주차 E5에서 결정).
 - 윈도는 최근 실행한 코드 페이지 W/4096개(LRU, 기본 W=8192)입니다. 크기는 논문 실험값(8KB·16KB)을 따르고 교체 정책은 우리 선택입니다.
 - 대상은 x86-64(논문은 x86-32)라 스택 변위가 8바이트 단위이고, 대상 실행은 qemu-user에서 합니다. 정의는 `docs/design.md`에 있습니다.
 
@@ -132,27 +165,34 @@ uv run python scripts/run_cases.py --cases cases/extra              # 전체 →
 | `lbr.py`·`past.py` 과거 연쇄 (최근 16개, ret 우선) | past | ✅ | W12 |
 | `window.py`·`future.py` 윈도·미래 연쇄 (ret만) | future | ✅ LRU 윈도·위험 syscall 체크포인트·ret 미래 연쇄 · jmp gadget은 그 gadget까지 세고 멈춤(13주차 E5에서 결정, 에뮬레이션은 레지스터 기록이 필요해 하지 않음) | W12 (W13) |
 | `detector.py` 통합 판정 | past·infra | ✅ (모든 레인 연결, 결과 `stubs` 빈 목록) | W12 |
-| `scripts/run_cases.py` 보호 적용 전·후 비교표, CLI 판정 로그(`--verbose`) | infra | ✅ 적용 전·후 비교표(적용 후 판정 일치 6 · 미구현 0)·판정 로그 | W12 |
+| `scripts/run_cases.py` 보호 적용 전·후 비교표, CLI 판정 로그(`--verbose`) | infra | ✅ 적용 전·후 비교표(적용 후 판정 일치 8 · 미구현 0)·판정 로그 | W12 |
 | `cases/extra`·`extra.py` 추가 사례 형식·검사, `synth.py --extra` 합성 스펙, `run_cases.py --cases` 실행·반례 목록 | infra | ✅ | W13 (11/24) |
 | 추가 사례 E1~E12 실행·반례 분류 | all | ✅ E1~E12 실행·분류(기대와 다름 9: 원논문 한계 4 · 명세상 미지원 3 · 반례 아님 2, 고친 구현 버그 2) · ✅ 반례 분류표 C1~C9(`results/w13/compare.md`, w13.md 2절) | W13 (11/30) |
-| `experiments/` 14주차 실험(주 T=5~17, 보조 W) | any | ✅ 계획 확정(`experiments/README.md`, 11/29) · ⬜ `sweep.py`(14주차 구현) | W14 |
+| `experiments/` 14주차 실험(주 T=5~17, 보조 W, 선택 판정 방식) | infra | ✅ 계획 확정(11/29)·측정 기준 보강(12/2, `experiments/README.md`) · ✅ `sweep.py`(본 측정·`--check` 재실행 비교) · ⬜ 본 측정 결과 `results/w14/` | W14 |
+| 저장소 구조를 14주차 자료에 맞춤(`src/`, `cases/fixed/`, `report/`) | infra | ✅ 12/2 (실행 명령과 결과는 그대로) | W14 |
+| 최종 보고서 `docs/final_report.md` → `report/final_report.pdf`, 최종 반례 목록 `docs/counterexamples.md` | all | ⬜ 틀과 담당 칸(12/2) → 각자 작성 | W14 |
 
-레인별 계약 예시 테스트(`tests/test_<모듈>.py`)는 미구현이면 xfail로 표시되고, 구현이 들어오면 저절로 pass/fail로 바뀝니다. 모든 레인이 구현되어 xfail은 없습니다(11/29 기준 `uv run pytest`: 164 passed — 13주차 E1 실제 경계 트레이스와 실제 셸 시연 정적 테스트를 더해 skip 없음). 추가 사례 형식 검사는 `tests/test_extra.py`가 합니다.
+레인별 계약 예시 테스트(`tests/test_<모듈>.py`)는 미구현이면 xfail로 표시되고, 구현이 들어오면 저절로 pass/fail로 바뀝니다. 모든 레인이 구현되어 xfail은 없습니다(12/2 기준 `uv run pytest`: 178 passed, 1 skipped — skip은 본 측정 결과가 커밋되면 도는 재현 검사). 추가 사례 형식 검사는 `tests/test_extra.py`가 합니다.
 
 ## 저장소 구조
 
+14주차 자료의 구조(`README.md`, `report/`, `src/`, `cases/fixed/`, `cases/extra/`, `experiments/`, `results/`, `docs/`)를 따르고, 이 프로젝트에 필요한 폴더(`traces/`, `data/`, `target/`, `collect/`, `tests/`, `scripts/`)를 더했습니다.
+
 ```
-ropecker/        분석기(순수 Python) — model.py가 레인 사이의 계약, cases.py가 동결 사례 판정 기준
-tests/           pytest — test_frozen.py가 11주차 동결 사례 실행
-cases/           frozen.json(11주차 동결 3사례, 해시로 잠금), extra/(13주차 추가 사례, 형식은 extra/README.md)
-traces/          synth/(합성, 정답 포함) real/(실제 수집) extra/(13주차 추가 사례 합성)
+README.md        요약, 환경, 실행 방법, 결과 위치
+report/          final_report.pdf — 최종 보고서(원고는 docs/final_report.md)
+src/ropecker/    구현 코드(순수 Python) — model.py가 레인 사이의 계약, cases.py가 고정 사례 판정 기준
+cases/fixed/     frozen.json — 11주차 고정 사례 3종(해시로 잠금)
+cases/extra/     13주차 추가 사례·반례(사례 하나 = 파일 하나, 형식은 extra/README.md)
+experiments/     14주차 실험 스크립트 sweep.py와 계획·측정 기준(README.md)
+results/         w12/(고정 사례 전·후 비교표·로그), w13/(추가 사례 표·반례 목록·로그), w14/(실험 결과표·원본·그래프)
+docs/            design.md(정의·형식), counterexamples.md(최종 반례 목록), ai-log.md(AI 활용 기록), final_report.md(최종 보고서 원고), weekly/(주간보고서 원고)
+traces/          입력 트레이스: synth/(합성, 정답 포함) real/(실제 수집) extra/(13주차 추가 사례 합성)
 data/gadgets/    모듈별 gadget DB
 target/          대상 바이너리 소스·빌드 스크립트·바이너리·sysroot
 collect/         x86 실행·트레이스 수집(Docker)
-experiments/     14주차 실험 계획·결과(T·W)
+tests/           pytest — test_frozen.py가 11주차 고정 사례 실행, test_sweep.py가 실험 스크립트와 결과 재현 검사
 scripts/         run_cases.py(보호 적용 전·후 비교표, --cases로 13주차 추가 사례)
-results/         w12/(동결 사례 비교표·로그), w13/(추가 사례 표·반례 목록·로그)
-docs/            design.md(정의·형식), weekly/(주간보고서 원고), ai-log.md, final_report.md
 ```
 
 ## 함께 작업하는 방법
@@ -160,7 +200,7 @@ docs/            design.md(정의·형식), weekly/(주간보고서 원고), ai-
 **main은 PR로만 바꿉니다.** 리뷰 승인은 필요 없고, **CI(ubuntu·macos·windows)가 통과하면 본인이 병합**합니다. 레인마다 파일이 나뉘어 있어 PR끼리 충돌할 일이 적습니다.
 
 ```bash
-git switch main && git pull
+git switch main && git pull && uv sync
 git switch -c feat/<레인>-<주제>      # 예: feat/past-chain
 # 작업
 uv run pytest && uv run ruff check .
@@ -170,9 +210,9 @@ gh pr merge --auto --rebase           # CI 3 OS가 통과하면 자동 병합(�
 ```
 
 - **CI가 빨간색이면:** PR의 "Details"에서 어느 OS의 어떤 테스트가 깨졌는지 보고, 고쳐서 같은 브랜치에 다시 push합니다.
-- **계약 지키기:** 트레이스·DB·결과 형식을 바꾸면 `docs/design.md`와 `ropecker/model.py`를 같은 PR에서 고칩니다.
+- **계약 지키기:** 트레이스·DB·결과 형식을 바꾸면 `docs/design.md`와 `src/ropecker/model.py`를 같은 PR에서 고칩니다.
 - **PR 템플릿:** 단위 입출력 확인(입력 → 출력)과 AI 활용 4칸을 채우면 그대로 주간보고서 재료가 됩니다.
-- **주간보고서:** 각자 `docs/weekly/wNN.md`를 일요일까지 PR로 올리고, 팀장이 월요일에 PDF로 묶어 제출합니다.
+- **주간보고서:** 각자 `docs/weekly/wNN.md`를 일요일까지 PR로 올리고, 팀장이 월요일에 PDF로 묶어 제출합니다. 14주차는 주간보고서 대신 최종 보고서(`docs/final_report.md`)의 자기 칸을 채웁니다.
 
 ## 트레이스 수집
 
