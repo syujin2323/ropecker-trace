@@ -10,7 +10,7 @@ Windows 11은 환경 칸이 `Windows-10-10.0.2xxxx…`처럼 나올 수 있습�
 | 날짜 | 누가 | 환경 | 커밋 | 결정적 결과 지문 | 기준과 같은가 |
 |---|---|---|---|---|---|
 | 2026-12-02 | 송유진 | macOS-27.2.1-arm64-arm-64bit, Python 3.11.15 | `e74bce6` | `9961e3653034` | 기준(본 측정) |
-| 2026-12-03 | 김수영 | Windows 10 (Windows-10-10.0.19045-SP0), Python 3.11.0 | `3378d1d` | `9961e3653034` | 같음 |
+| 2026-12-03 | 김수영 | Windows 10 (Windows-10-10.0.19045-SP0), Python 3.11.0 | `3378d1d` (직접 실행은 PR #31의 `f606bc7`, 코드와 결과 파일은 같음) | `9961e3653034` | 같음 |
 
 - CI(ubuntu·macos·windows)에서는 `tests/test_sweep.py`의 `test_committed_results_reproduce_here`가 같은 비교를 합니다.
 
