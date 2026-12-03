@@ -3,16 +3,16 @@
 **ROPecker(NDSS 2014)의 gadget 연쇄 탐지를 실행 트레이스 기반 사용자 공간 명령행 도구로 재현**하는 소프트웨어및시스템보안(2026-2) 논문 구현 프로젝트입니다. 실행 트레이스를 입력받아 체크포인트마다 과거 + 미래 gadget 연쇄를 세고, 임계값 이상이면 ROP로 판정해 연쇄 길이와 gadget 주소를 출력합니다.
 
 - 논문: Cheng et al., *ROPecker: A Generic and Practical Approach for Defending Against ROP Attacks*, NDSS 2014 ([PDF](https://www.ndss-symposium.org/wp-content/uploads/2017/09/02_1_1.pdf))
-- 팀: 6조 — 송유진(팀장, 기반·CLI·비교 실행기), 심형섭(과거 연쇄·통합 판정), 김종훈(gadget DB), 안세진(트레이스 수집), 김수영(윈도·미래 연쇄)
+- 팀: 6조 — 송유진(팀장, 기반·CLI·비교 실행기·실험 스크립트), 심형섭(과거 연쇄·통합 판정), 김종훈(gadget DB), 안세진(트레이스 수집), 김수영(윈도·미래 연쇄)
 - 저장소: https://github.com/syujin2323/ropecker-trace (이 문서의 상대 경로와 링크는 저장소 루트 기준입니다)
-- 최종 보고서: `report/final_report.pdf` (원고 [docs/final_report.md](docs/final_report.md), 14주차 작성 중)
+- 최종 보고서: [report/final_report.pdf](report/final_report.pdf) (원고 [docs/final_report.md](docs/final_report.md))
 - 원 논문은 커널 모듈과 CPU의 LBR을 쓰지만, 이 저장소는 **실행 트레이스(명령어 주소 시퀀스)**를 입력받아 같은 판정 로직(과거 연쇄 + 미래 연쇄 ≥ T)을 재현합니다. 정의·형식·원논문과의 차이는 [docs/design.md](docs/design.md)에 있습니다.
 
 ## 실행 환경
 
 | 항목 | 버전·내용 |
 |---|---|
-| 분석·테스트 OS | macOS 27 (Apple Silicon, arm64), Windows 11·10 (PowerShell), Ubuntu (GitHub Actions) — CI가 세 OS에서 모두 실행, 팀원 재실행 기록은 `results/w12/repro.md` |
+| 분석·테스트 OS | macOS 27 (Apple Silicon, arm64), Windows 11·10 (PowerShell), Ubuntu (GitHub Actions) — CI가 세 OS에서 모두 실행, 재실행 기록은 `results/w12/repro.md`·`results/w14/repro.md` |
 | Python | 3.11 (`.python-version`, uv가 자동 설치. 개발 기준 3.11.15, 재실행·CI에서 3.11.0·3.11.9·3.11.18도 확인) |
 | 패키지 관리 | [uv](https://docs.astral.sh/uv/) (0.11.28·0.12.22·0.13.9에서 확인), 버전 고정은 `uv.lock` |
 | 의존성 | capstone 5.0.9, pyelftools 0.33 (개발: pytest 9.2.0, ruff 0.17.5, ROPgadget 7.7) |
@@ -33,7 +33,7 @@
 git clone https://github.com/syujin2323/ropecker-trace.git
 cd ropecker-trace
 uv sync          # Python 3.11 + capstone, pyelftools, pytest (uv.lock 그대로) + 이 저장소(src/ropecker)를 편집 가능으로 설치
-uv run pytest    # 179 passed (14주차 실험 결과가 이 환경에서도 같은지 보는 재현 검사 포함)
+uv run pytest    # 184 passed (14주차 실험 결과가 이 환경에서도 같은지 보는 재현 검사 포함)
 ```
 
 - Windows PowerShell에서 한글이 깨지면 먼저 `$env:PYTHONUTF8 = "1"`을 실행합니다(CI도 같은 설정).
@@ -142,7 +142,7 @@ uv run python experiments/sweep.py            # 본 측정: 실험 1·2·3 → r
 | 13주차 추가 사례 44건과 반례 목록 | `results/w13/compare.md`, `results/w13/runs/` | '기대와 다름'이 반례(C1~C9)이고 분류·근거가 함께 있습니다. 수정 전 결과는 `results/w13/E*-before-fix/` |
 | 14주차 실험 | `results/w14/README.md`, `results/w14/exp*/` | 표 1~6과 그래프. `by-trace.csv`는 조건 × 트레이스, `raw.csv`는 반복마다 한 줄, `env.json`은 측정 조건 |
 | 최종 반례 목록 | `docs/counterexamples.md` | 13주차 분류에 14주차 실험 결과와 재점검을 더한 목록 |
-| 최종 보고서 | `report/final_report.pdf` | 원고는 `docs/final_report.md` |
+| 최종 보고서 | `report/final_report.pdf` | 원고는 `docs/final_report.md`, PDF를 만든 방법은 `report/README.md` |
 | AI 활용 기록 | `docs/ai-log.md` | 사람·날짜별 요청, AI가 쓴 부분, 직접 확인한 부분 |
 
 ## 원논문과의 차이
@@ -171,9 +171,9 @@ uv run python experiments/sweep.py            # 본 측정: 실험 1·2·3 → r
 | 추가 사례 E1~E12 실행·반례 분류 | all | ✅ E1~E12 실행·분류(기대와 다름 9: 원논문 한계 4 · 명세상 미지원 3 · 반례 아님 2, 고친 구현 버그 2) · ✅ 반례 분류표 C1~C9(`results/w13/compare.md`, w13.md 2절) | W13 (11/30) |
 | `experiments/` 14주차 실험(주 T=5~17, 보조 W, 선택 판정 방식) | infra | ✅ 계획 확정(11/29)·측정 기준 보강(12/2, `experiments/README.md`) · ✅ `sweep.py`(본 측정·`--check` 재실행 비교) · ✅ 본 측정(2026-12-02) 결과 `results/w14/` | W14 |
 | 저장소 구조를 14주차 자료에 맞춤(`src/`, `cases/fixed/`, `report/`) | infra | ✅ 12/2 (실행 명령과 결과는 그대로) | W14 |
-| 최종 보고서 `docs/final_report.md` → `report/final_report.pdf`, 최종 반례 목록 `docs/counterexamples.md` | all | ⬜ 틀과 담당 칸(12/2) → 각자 작성 | W14 |
+| 최종 보고서 `docs/final_report.md` → `report/final_report.pdf`, 최종 반례 목록 `docs/counterexamples.md` | all | ✅ 담당 칸 작성과 최종 반례 목록(12/3) · 취합과 PDF(12/4) | W14 |
 
-레인별 계약 예시 테스트(`tests/test_<모듈>.py`)는 미구현이면 xfail로 표시되고, 구현이 들어오면 저절로 pass/fail로 바뀝니다. 모든 레인이 구현되어 xfail은 없습니다(12/2 기준 `uv run pytest`: 179 passed — 14주차 실험 결과의 재현 검사 포함). 추가 사례 형식 검사는 `tests/test_extra.py`가 합니다.
+레인별 계약 예시 테스트(`tests/test_<모듈>.py`)는 미구현이면 xfail로 표시되고, 구현이 들어오면 저절로 pass/fail로 바뀝니다. 모든 레인이 구현되어 xfail은 없습니다(12/4 기준 `uv run pytest`: 184 passed — 14주차 실험 결과의 재현 검사 포함). 추가 사례 형식 검사는 `tests/test_extra.py`가 합니다.
 
 ## 저장소 구조
 
@@ -237,4 +237,4 @@ docker run --rm -v "${PWD}:/w" -w /w rc-collect bash collect/run.sh f1-normal
 
 - 원논문: Cheng et al., *ROPecker: A Generic and Practical Approach for Defending Against ROP Attacks*, NDSS 2014 (맨 위 '논문' 항목의 PDF)
 - 참고한 코드·라이브러리: capstone 5.0.9(디스어셈블), pyelftools 0.33(ELF 읽기), ROPgadget 7.7(gadget 교차 검증), qemu-user·gdb-multiarch(트레이스 수집), pytest·ruff(검증), uv(환경 고정). 대상 프로그램은 위 '출처'의 6주차 실습 코드입니다.
-- AI 활용: Claude (Anthropic) Opus 5.5(안세진은 Opus 4.8)의 도움을 받아 설계·구현·문서 작업을 했습니다. 사람·날짜별 요청 내용, 확인 방법, 채택·수정한 부분, 어려웠던 점은 [docs/ai-log.md](docs/ai-log.md)에 기록합니다.
+- AI 활용: Claude (Anthropic) Opus 5.5·Opus 4.8·Sonnet 5.5·Fable 5.2와 ChatGPT (OpenAI) GPT-6.2의 도움을 받아 설계·구현·문서 작업을 했습니다. 사람·날짜별 사용 모델, 요청 내용, AI가 쓴 부분과 직접 확인한 부분, 채택·수정한 부분, 어려웠던 점은 [docs/ai-log.md](docs/ai-log.md)에, 사람별 요약은 최종 보고서 3절에 있습니다.
