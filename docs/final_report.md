@@ -104,7 +104,7 @@
 
 **안세진 (Claude Opus 4.8):** (여기에 작성)
 
-**김수영 (Claude Opus 5.5):** AI(Claude Code)에 맡긴 일은 future 레인 구현(`window.py`·`future.py`와 멈춤 조건 테스트, PR #10), 13주차 추가 사례 E5·E6 미래 상한·E10·E11의 설계·실행·결과 분석(PR #19), 14주차 Windows 10 재실행(`sweep.py --check`)과 실험 2 해석, 이 보고서의 김수영 칸이다. AI는 결과를 계약 테스트·고정 사례·합성기 정답(트레이스 헤더 `truth`: 합성 위반 연쇄 17, 스텝 3)과 대조했고, 13주차 사례는 기대 결과를 먼저 커밋·push(main `d555d4d`)한 뒤 실행했다. 직접 확인한 부분: (김수영이 직접 확인한 뒤 적음 — 13주차에는 Windows 10에서 E5를 직접 실행해 PR #19의 결과표와 같음을 확인, `docs/ai-log.md`). AI 초안을 바로잡은 사례: E10 결과 분석 초안에 'rop_vault 안의 gadget으로는 위험 syscall을 부를 수 없다'는 문장이 근거 없이 들어가 있어, rop_vault의 코드 섹션 전체를 바이트 단위로 검사(syscall 0개, PLT 함수 6개)한 결과로 바꿨다(`cases/extra/E10-in-window.json`). 막힌 점은 두 가지였다. 첫째, Claude 앱 터미널에서 GitHub 로그인 창이 뜨지 않아 push가 실패했고 외부 PowerShell에서 한 번 로그인해 해결했다. 둘째, design.md에 'jmp gadget까지 셀지'가 정해져 있지 않아 '주소가 gadget인 것은 확인됐으므로 세고 멈춘다'로 정하고 PR과 원고에 이유를 적었다.
+**김수영 (Claude Opus 5.5):** AI(Claude Code)에 맡긴 일은 future 레인 구현(`window.py`·`future.py`와 멈춤 조건 테스트, PR #10), 13주차 추가 사례 E5·E6 미래 상한·E10·E11의 설계·실행·결과 분석(PR #19), 14주차 Windows 10 재실행(`sweep.py --check`)과 실험 2 해석, 이 보고서의 김수영 칸(PR #31)이다. AI는 결과를 계약 테스트·고정 사례·합성기 정답(트레이스 헤더 `truth`: 합성 위반 연쇄 17, 스텝 3)과 대조했고, 13주차 사례는 기대 결과를 먼저 커밋·push(main `d555d4d`)한 뒤 실행했다. 직접 확인한 부분: (김수영이 직접 확인한 뒤 적음 — 13주차에는 Windows 10에서 E5를 직접 실행해 PR #19의 결과표와 같음을 확인, `docs/ai-log.md`). AI 초안을 바로잡은 사례: E10 결과 분석 초안에 'rop_vault 안의 gadget으로는 위험 syscall을 부를 수 없다'는 문장이 근거 없이 들어가 있어, rop_vault의 코드 섹션 전체를 바이트 단위로 검사(syscall 0개, PLT 함수 6개)한 결과로 바꿨다(`cases/extra/E10-in-window.json`). 막힌 점은 두 가지였다. 첫째, Claude 앱 터미널에서 GitHub 로그인 창이 뜨지 않아 push가 실패했고 외부 PowerShell에서 한 번 로그인해 해결했다. 둘째, design.md에 'jmp gadget까지 셀지'가 정해져 있지 않아 '주소가 gadget인 것은 확인됐으므로 세고 멈춘다'로 정하고 PR과 원고에 이유를 적었다.
 
 ## 4. 테스트와 실험 결과
 
