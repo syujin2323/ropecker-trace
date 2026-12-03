@@ -41,7 +41,9 @@
 - **쓸 것:** 무엇을 입력으로 받는가(대상 `rop_vault`, 트레이스 v1의 내용), 어떻게 모으는가(qemu-user gdbstub + gdb Python API, 한 명령씩 실행), 같은 입력이면 같은 파일이 나오게 한 방법(`env -i`, `-seed 1`), 위험 syscall에서 수집을 멈추는 이유
 - **재료:** `collect/README.md`, `collect/gdb_trace.py`, `target/README.md`, `docs/design.md` 3·7절, `results/w12/repro.md`
 
-(여기에 작성)
+대상 프로그램은 과목의 6주차 ROP 실습에서 사용한 x86-64 기반의 `rop_vault`로, NX와 ASLR이 활성화되어 있으나 스택 카나리와 PIE가 적용되지 않았으며, 64바이트 버퍼에 최대 256바이트를 입력받는 취약점을 포함한다. 원본 소스는 수정하지 않고 Docker 환경에서 빌드하였으며, 대상 바이너리와 라이브러리를 고정하여 트레이스와 gadget DB 사이의 일관성을 확보하였다(`target/README.md`). 트레이스 수집은 Docker 컨테이너에서 QEMU-user의 gdbstub과 GDB Python API를 연결하여 `main`의 첫 명령부터 `stepi`로 한 명령씩 실행하는 방식으로 구현하였다. 입력 파일은 대상 프로그램의 표준 입력으로 전달하며, 수집 결과는 gzip으로 압축된 JSONL 트레이스 파일과 프로그램의 표준 출력 기록으로 각각 저장한다(`collect/README.md`). 트레이스 v1은 모듈별 로드 주소와 SHA256 해시를 포함하는 헤더, 각 스텝의 PC, 실행 페이지 변경 및 syscall 발생 시점의 SP와 스택 스냅샷(32 qword), syscall 번호, 종료 정보를 JSONL 형식으로 기록한다. QEMU 환경에서 GDB의 공유 라이브러리 추적이 정상적으로 동작하지 않는 문제는 동적 링커의 `link_map`을 직접 조회하여 해결하였다. 기본 설정에서는 위험 syscall에 도달하면 해당 명령을 실행하기 전에 수집을 중단하도록 하여 위험한 동작의 실행 없이 탐지에 필요한 정보를 확보하였다(`collect/README.md`, `collect/gdb_trace.py`).
+
+수집 과정에서 환경 변수의 길이에 따라 스택 내 문자열 주소가 달라지고 libc의 페이지 경계 검사 결과가 변하면서 동일한 입력에서도 실행 경로가 달라지는 문제가 발생하였다. 이를 해결하기 위해 `env -i`로 대상 프로그램의 환경 변수를 제거하고, QEMU의 `-seed 1` 옵션으로 AT_RANDOM을 고정하였다. 또한 gzip의 `mtime=0` 설정과 Docker 이미지 digest 고정을 통해 압축 결과와 실행 환경의 일관성을 확보하였다(`collect/README.md`). 정상 입력에서는 총 9,368스텝과 정상 종료를 기록하였으며, 위반 입력에서는 총 8,443스텝을 기록하고 마지막 스텝에서 execve 호출 지점에 도달하였음을 확인하였다. Windows 11과 Docker Desktop 환경에서 동일한 위반 입력을 두 차례 수집한 결과, 트레이스 파일이 바이트 단위로 일치하여 결정적 수집이 가능함을 확인하였다(`collect/README.md`, `results/w12/repro.md`). 또한 팀 차원에서 macOS(OrbStack, arm64)와 Windows(Docker Desktop) 환경에서 정상 입력의 결정적 수집이 가능함을 확인하였다(`collect/README.md`).
 
 ### 2.3 gadget DB `(김종훈)`
 
@@ -103,7 +105,7 @@
 
 **김종훈 (Claude Opus 5.5·Sonnet 5.5):** AI에게 gadget DB 생성기·조회기(12주차)와 13주차 E2·E3·E4 사례, 버그 수정, `compare_ropgadget` 구현을 맡겼다. AI가 쓴 것은 코드, 사례 파일, 단위 테스트, 이 보고서 2.3·4.2·5.2절의 초안이고, 직접 한 일은 `uv run pytest`로 전체 테스트가 통과하는지 확인한 것이다. 수정 전·후 비교(`results/w13/E2-before-fix/`, `E3-before-fix/`), DB 재생성, ROPgadget 대조는 AI가 실행한 결과를 `results/`와 `data/gadgets/`의 파일로 확인할 수 있게 남겼다. AI가 틀린 사례: 12주차에 `add esp, 8`처럼 rsp 하위 레지스터에 쓰는 명령의 변화량을 0으로 계산했고, 13주차에는 ROPgadget의 `--depth 6`을 명령 6개로 오해했다(`--depth`는 바이트 수라 90으로 고쳤다). 고친 뒤에도 "양쪽 집합이 같다"는 기대는 맞지 않았는데, 우리 DB에만 있는 73개가 ROPgadget이 내지 않는 `[rip+…]` 간접 분기 조각이었기 때문이다(C2). 기대는 그대로 두고 포함 관계 check를 더했다. 막힌 지점은 PR #8 리뷰 4건의 원문을 가져오지 못한 것이었고, 코드에서 재현되는 4종(popcnt, 16비트 push·pop, enter, iret)으로 사례를 구성한 뒤 나머지 한 건(retf)은 5.2에 한계로 기록했다.
 
-**안세진 (Claude Opus 4.8):** (여기에 작성)
+**안세진 (Claude Opus 4.8·ChatGPT GPT-6.2):** AI를 활용하여 실제 위반 입력 및 추가 검증 사례(E1·E9·E12)의 입력 생성기, 공격 시연 코드와 보고서 초안을 작성하였다(`docs/ai-log.md`). AI가 제안한 결과는 `rop_vault`의 디스어셈블과 실제 트레이스 분석을 통해 직접 검증하였으며, Windows 환경에서 pytest와 ruff를 실행하고 경계 입력의 연쇄 길이 11·10 및 짧은 위반 입력의 연쇄 길이 3을 확인하였다(`docs/weekly/w13.md`, `docs/ai-log.md`). E12의 초기 정상 입력 설계에서는 반환 주소의 경계만 고려하고 saved rbp의 경계를 놓쳐 71·72바이트 입력에서 SIGSEGV가 발생하였으며, 디스어셈블을 통해 원인을 확인한 뒤 정상 입력을 63바이트 이하로 다시 설계하였다(`results/w13/compare.md`, `docs/ai-log.md`). 트레이스 수집 과정에서는 QEMU-user의 execve 이후 셸 전환으로 인해 명령어 단위 추적이 불안정해지는 문제가 발생하여 위험 syscall 실행 직전에 수집을 종료하도록 수정하였으며, 당시 공격 시연에서는 실제 셸 실행까지 확인하지 못하고 제어 흐름 탈취와 execve 도달을 증거로 기록하였다(`collect/gdb_trace.py`, `docs/ai-log.md`). 14주차에는 ChatGPT를 활용하여 실험 재현 절차, 반례 분석 및 최종 보고서 초안을 작성하였으며, AI가 반례 목록의 직접 수정을 제안했으나 담당 범위를 재확인한 뒤 해당 변경을 되돌리고 검토 의견만 정리하였다. 실험은 Windows 11에서 직접 실행하여 pytest 179건 통과, 고정 사례 8건 일치 및 기준 환경과 결정적 결과 지문이 일치함을 확인하였다(`results/w14/repro.md`).
 
 **김수영 (Claude Opus 5.5):** AI(Claude Code)에 맡긴 일은 future 레인 구현(`window.py`·`future.py`와 멈춤 조건 테스트, PR #10), 13주차 추가 사례 E5·E6 미래 상한·E10·E11의 설계·실행·결과 분석(PR #19), 14주차 Windows 10 재실행(`sweep.py --check`)과 실험 2 해석, 이 보고서의 김수영 칸(PR #31)이다. AI는 결과를 계약 테스트·고정 사례·합성기 정답(트레이스 헤더 `truth`: 합성 위반 연쇄 17, 스텝 3)과 대조했고, 13주차 사례는 기대 결과를 먼저 커밋·push(main `d555d4d`)한 뒤 실행했다. 직접 확인한 부분: 14주차에는 Windows 10 PowerShell에서 `uv run python experiments/sweep.py --check`를 직접 실행해(커밋 `f606bc7`) 실험 1~3의 판정·연쇄·스텝·체크포인트 수가 본 측정과 같음(결정적 결과 지문 `9961e3653034`)을 확인했다. 13주차에는 E5를 직접 실행해 PR #19의 결과표와 같음을 확인했다(`docs/ai-log.md`). 그 밖의 수치(실험 2의 트레이스별 비교, 정상 실행의 연쇄 분포)는 AI가 계산한 결과이며 직접 재현하지는 않았다. AI 초안을 바로잡은 사례: E10 결과 분석 초안에 'rop_vault 안의 gadget으로는 위험 syscall을 부를 수 없다'는 문장이 근거 없이 들어가 있어, rop_vault의 코드 섹션 전체를 바이트 단위로 검사(syscall 0개, PLT 함수 6개)한 결과로 바꿨다(`cases/extra/E10-in-window.json`). 막힌 점은 두 가지였다. 첫째, Claude 앱 터미널에서 GitHub 로그인 창이 뜨지 않아 push가 실패했고 외부 PowerShell에서 한 번 로그인해 해결했다. 둘째, design.md에 'jmp gadget까지 셀지'가 정해져 있지 않아 '주소가 gadget인 것은 확인됐으므로 세고 멈춘다'로 정하고 PR과 원고에 이유를 적었다.
 
@@ -116,6 +118,14 @@
 - **재료:** `results/w12/compare.md`, `results/w13/compare.md`, `README.md` '보호 적용 전·후 비교', `collect/attack_demo.md`, `traces/real/*.stdout.txt`
 
 (여기에 작성)
+
+**실제 수집 트레이스의 보호 적용 전·후 비교**
+
+실제 수집한 위반 트레이스(`f2-violation`)를 대상으로 윈도 크기 W=8192, 임계값 T=11의 조건에서 보호 적용 전·후를 비교하였다. 탐지를 적용하지 않은 경우 전체 8,443스텝의 실행 기록에서 execve 호출 지점에 도달하였으나, 탐지를 적용한 경우 스텝 8422에서 길이 18의 gadget 연쇄가 확인되어 ROP로 판정하고 분석을 중단하였다. 합성 위반 트레이스의 연쇄 길이는 17이지만 실제 위반 트레이스에서는 `vuln` 함수의 복귀 gadget이 과거 연쇄에 추가로 포함되어 연쇄 길이가 18로 측정되었다(`results/w12/compare.md`, `docs/ai-log.md`). 정상 입력은 9,368스텝의 실행 기록에서 최대 연쇄 길이 1로 정상 판정되었으며, 실제 경계 입력에서도 연쇄 길이 11은 ROP, 연쇄 길이 10은 정상으로 판정되어 설정한 임계값에 따른 동작을 확인하였다(`results/w12/compare.md`). 다만 연쇄 길이 10인 실제 경계 입력 역시 execve 호출 지점에 도달하였으므로, 정상 판정은 설정된 탐지 명세에는 부합하지만 보안 관점에서는 미탐에 해당한다(`results/w12/compare.md`). 이를 통해 위험 syscall 호출 이전에 ROP 연쇄를 탐지할 수 있음을 확인하였으나, 본 구현은 수집된 트레이스를 대상으로 하는 오프라인 분석 방식이므로 실제 프로세스의 실행을 차단하는 것은 아니다.
+
+**보호가 없는 환경에서의 실제 공격 시연**
+
+보호가 없는 환경에서 공격의 실질적인 성공 여부를 확인하기 위해 별도의 공격 시연을 수행하였다. 초기 QEMU-user 환경에서는 제어 흐름 탈취와 execve 호출 지점 도달을 확인하였으나, 셸 전환 과정에서 SIGSEGV가 발생하여 실제 셸 실행까지 확인하지 못하였다. 이후 팀 차원에서 주소 유출 정보를 활용하는 ret2libc 방식의 시연을 추가하여 macOS(Apple Silicon, OrbStack 및 Rosetta)와 Windows(Docker Desktop, WSL2 백엔드)의 amd64 컨테이너 환경에서 실제 셸 실행에 성공하였다. 두 환경에서 셸 실행 성공 메시지와 `id`, `uname` 명령의 출력이 기록되었으며, 이는 취약 프로그램의 제어 흐름이 탈취되어 의도하지 않은 명령 실행으로 이어질 수 있음을 보여준다. 출력된 root 권한은 컨테이너 내 기존 프로세스의 실행 권한으로, 별도의 권한 상승을 의미하지 않는다(`collect/attack_demo.md`, `traces/real/attack-shell.attack.txt`, `traces/real/attack-shell.wsl.attack.txt`).
 
 ### 4.2 구현 버그의 수정 전·후 `(김종훈)`
 
