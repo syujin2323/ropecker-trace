@@ -177,23 +177,29 @@ uv run python experiments/sweep.py            # 본 측정: 실험 1·2·3 → r
 
 ## 저장소 구조
 
-14주차 자료의 구조(`README.md`, `report/`, `src/`, `cases/fixed/`, `cases/extra/`, `experiments/`, `results/`, `docs/`)를 따르고, 이 프로젝트에 필요한 폴더(`traces/`, `data/`, `target/`, `collect/`, `tests/`, `scripts/`)를 더했습니다.
+14주차 자료가 권장한 구조를 그대로 따르고, 이 프로젝트에 필요한 폴더와 파일은 `docs/` 아래에 더했습니다.
 
 ```
-README.md        요약, 환경, 실행 방법, 결과 위치
-report/          final_report.pdf — 최종 보고서(원고는 docs/final_report.md)
-src/ropecker/    구현 코드(순수 Python) — model.py가 레인 사이의 계약, cases.py가 고정 사례 판정 기준
-cases/fixed/     frozen.json — 11주차 고정 사례 3종(해시로 잠금)
-cases/extra/     13주차 추가 사례·반례(사례 하나 = 파일 하나, 형식은 extra/README.md)
-experiments/     14주차 실험 스크립트 sweep.py와 계획·측정 기준(README.md)
-results/         w12/(고정 사례 전·후 비교표·로그), w13/(추가 사례 표·반례 목록·로그), w14/(실험 결과표·원본·그래프)
-docs/            design.md(정의·형식), counterexamples.md(최종 반례 목록), ai-log.md(AI 활용 기록), final_report.md(최종 보고서 원고), weekly/(주간보고서 원고)
-traces/          입력 트레이스: synth/(합성, 정답 포함) real/(실제 수집) extra/(13주차 추가 사례 합성)
-data/gadgets/    모듈별 gadget DB
-target/          대상 바이너리 소스·빌드 스크립트·바이너리·sysroot
-collect/         x86 실행·트레이스 수집(Docker)
-tests/           pytest — test_frozen.py가 11주차 고정 사례 실행, test_sweep.py가 실험 스크립트와 결과 재현 검사
-scripts/         run_cases.py(보호 적용 전·후 비교표, --cases로 13주차 추가 사례)
+ropecker-trace/
+├── README.md              # 요약, 환경, 실행 방법
+├── report/
+│   └── final_report.pdf
+├── src/                   # 구현 코드
+├── cases/
+│   ├── fixed/             # 11주차 고정 사례 3종
+│   └── extra/             # 13주차 추가 사례·반례
+├── experiments/           # 14주차 실험 스크립트
+├── results/               # 비교 로그, 실험 결과
+├── docs/                  # 반례 목록, AI 기록, 설계 문서, 보고서 원고
+├── target/                # 대상 프로그램 rop_vault (소스, 빌드 스크립트, 바이너리)
+├── collect/               # 트레이스 수집 (Docker, qemu-user + gdb)
+├── traces/                # 입력 트레이스 (합성, 실제 수집, 13주차 추가 사례)
+├── data/                  # gadget DB
+├── tests/                 # 테스트 (pytest)
+├── scripts/               # 보호 적용 전·후 비교 실행기
+├── .github/               # CI 설정 (ubuntu·macos·windows)
+├── pyproject.toml         # 의존성, 도구 설정
+└── uv.lock                # 의존성 버전 고정
 ```
 
 ## 함께 작업하는 방법
